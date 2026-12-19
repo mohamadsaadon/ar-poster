@@ -1127,6 +1127,23 @@ service cloud.firestore {
 
     setLanguage(currentLang);
     initFirebase();
+// API key goes in the Authorization header (inference v1.5.0+)
+const response = await fetch('https://serverless.roboflow.com/deptnetsoftdataset/workflows/computer-parts-zbh2e-ftho1-1-rfdetr-small-t1-vcomputer-parts-zbh2e-ftho1-1-rfdetr-small-t1-logic', {
+    method: 'POST',
+    headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer shiBz2ahHgN0uzJiOWrP'
+    },
+    body: JSON.stringify({
+        inputs: {
+            "image": {"type": "url", "value": "IMAGE_URL"}
+        }
+    })
+});
+
+const result = await response.json();
+console.log(result);
+    
   </script>
 </body>
 </html>
