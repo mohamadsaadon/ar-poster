@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة الإدارة - قسم هندسة الشبكات وبرمجيات الحاسوب</title>
+  <style>
+    /* متغيرات الألوان القابلة للتعديل بالكامل من لوحة التحكم */
+    :root {
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --surface-alt: #eef0f4;
+      --border: #d8dce4;
+      --text: #1c2331;
+      --muted: #5a6578;
+      --primary: #1f4e5f;
+      --secondary: #c06c3b;
+      --ok: #1f7a4c;
+      --warn: #b4690e;
+      --danger: #b42318;
+      --radius: 10px;
+      --font-size-base: 14px;
+      --font-size-heading: 18px;
+      --font-size-btn: 13px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.55;
+      font-size: var(--font-size-base);
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .brand h1 {
+      font-size: var(--font-size-heading);
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .brand span {
+      font-size: calc(var(--font-size-base) - 2px);
+      color: var(--muted);
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    select, input, textarea {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: var(--font-size-btn);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-size: var(--font-size-btn);
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-secondary { background: var(--secondary); color: #fff; }
+    .btn-outline { background: transparent; color: var(--text); border-color: var(--border); }
+    .btn-ok { background: var(--ok); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+
+    .container {
+      max-width: 1020px;
+      margin: 20px auto;
+      padding: 0 16px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .banner {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-inline-start: 4px solid var(--secondary);
+      border-radius: var(--radius);
+      padding: 11px 14px;
+      font-size: calc(var(--font-size-base) - 1px);
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .stat-card .label {
+      font-size: calc(var(--font-size-base) - 2px);
+      color: var(--muted);
+    }
+
+    .stat-card .value {
+      font-size: calc(var(--font-size-heading) + 6px);
+      font-weight: 800;
+      color: var(--primary);
+      margin-top: 2px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: var(--font-size-btn);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .panel h2 {
+      font-size: var(--font-size-heading);
+      color: var(--primary);
+      margin-bottom: 12px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    .field label {
+      font-size: calc(var(--font-size-base) - 1.5px);
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .color-row input[type="color"] {
+      width: 38px;
+      height: 30px;
+      padding: 0;
+      border: none;
+      background: none;
+      cursor: pointer;
+    }
+
+    .comment-item {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .comment-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      color: #fff;
+    }
+    .badge.pending { background: var(--warn); }
+    .badge.approved { background: var(--ok); }
+    .badge.rejected { background: var(--danger); }
+
+    .comment-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .preset-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 12px 0;
+    }
+
+    .font-section {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .font-control {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .font-control-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: calc(var(--font-size-base) - 1px);
+      font-weight: 700;
+    }
+
+    .font-control input[type="range"] {
+      width: 100%;
+      padding: 0;
+      border: none;
+      background: transparent;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .font-value-badge {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-family: monospace;
+      font-size: 12px;
+      color: var(--primary);
+      direction: ltr;
+    }
+
+    .font-preview {
+      margin-top: 12px;
+      padding: 12px 14px;
+      background: var(--surface-alt);
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+    }
+
+    .font-preview h3 {
+      font-size: var(--font-size-heading);
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .font-preview p {
+      font-size: var(--font-size-base);
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .auth-box {
+      max-width: 420px;
+      margin: 48px auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+    }
+
+    .auth-box h2 {
+      font-size: 18px;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      inset-inline-start: 18px;
+      background: var(--text);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      display: none;
+      z-index: 100;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <h1 data-i18n="appTitle">لوحة إدارة البوابة</h1>
+      <span data-i18n="appSub">إدارة التعليقات، المحتوى، الألوان، واللغات</span>
+    </div>
+    <div class="topbar-controls">
+      <button class="btn btn-outline" type="button" onclick="adjustBaseFont(-1)" title="تصغير الخط">A-</button>
+      <button class="btn btn-outline" type="button" onclick="adjustBaseFont(1)" title="تكبير الخط">A+</button>
+      <select id="langSelect" onchange="setLanguage(this.value)" aria-label="Language">
+        <option value="ar">العربية</option>
+        <option value="en">English</option>
+        <option value="ku">کوردی</option>
+      </select>
+      <a class="btn btn-outline" href="./index.html" data-i18n="backHome">العودة للموقع</a>
+      <button class="btn btn-danger" id="logoutBtn" style="display:none;" onclick="logoutAdmin()" data-i18n="logout">خروج</button>
+    </div>
+  </header>
+
+  <!-- شاشة تسجيل دخول المشرف (تُفعّل عند ربط Firebase) -->
+  <div class="auth-box" id="authBox" style="display:none;">
+    <h2 data-i18n="loginTitle">تسجيل دخول المشرفين</h2>
+    <p style="font-size:13px; color:var(--muted); margin-bottom:14px;" data-i18n="loginHint">
+      سجّل الدخول بإيميل مضاف في قائمة ADMIN_EMAILS.
+    </p>
+    <div class="field">
+      <label data-i18n="email">البريد الإلكتروني</label>
+      <input type="email" id="loginEmail" placeholder="supervisor@university.edu" />
+    </div>
+    <div class="field">
+      <label data-i18n="password">كلمة المرور</label>
+      <input type="password" id="loginPassword" placeholder="••••••••" />
+    </div>
+    <button class="btn btn-primary" style="width:100%;" onclick="loginAdmin()" data-i18n="signIn">دخول</button>
+  </div>
+
+  <!-- محتوى لوحة الإدارة -->
+  <main class="container" id="adminMain">
+    <div class="banner" id="modeBanner">
+      <span id="modeText">الوضع المحلي التجريبي مفعّل (لحين لصق إعدادات Firebase config).</span>
+      <span id="adminEmailLabel" style="font-weight:700;"></span>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="label" data-i18n="statPending">بانتظار المراجعة</div>
+        <div class="value" id="statPending">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="label" data-i18n="statApproved">منشور ومعتمد</div>
+        <div class="value" id="statApproved">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="label" data-i18n="statRejected">مرفوض</div>
+        <div class="value" id="statRejected">0</div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('comments', this)" data-i18n="tabComments">إدارة التعليقات</button>
+      <button class="tab-btn" onclick="switchTab('content', this)" data-i18n="tabContent">محتوى الموقع والأسماء</button>
+      <button class="tab-btn" onclick="switchTab('theme', this)" data-i18n="tabTheme">الألوان والخط واللغات</button>
+      <button class="tab-btn" onclick="switchTab('admins', this)" data-i18n="tabAdmins">المشرفون وFirebase</button>
+    </div>
+
+    <!-- 1. إدارة التعليقات -->
+    <section class="panel active" id="panel-comments">
+      <h2 data-i18n="commentsTitle">مراجعة تعليقات الطلاب والزوار</h2>
+      <div class="filter-row">
+        <button class="btn btn-outline" onclick="setCommentFilter('all')" data-i18n="filterAll">الكل</button>
+        <button class="btn btn-outline" onclick="setCommentFilter('pending')" data-i18n="filterPending">قيد الانتظار</button>
+        <button class="btn btn-outline" onclick="setCommentFilter('approved')" data-i18n="filterApproved">المعتمدة</button>
+        <button class="btn btn-outline" onclick="setCommentFilter('rejected')" data-i18n="filterRejected">المرفوضة</button>
+        <button class="btn btn-secondary" onclick="addDemoComment()" data-i18n="addDemo">+ تعليق تجريبي</button>
+      </div>
+      <div id="commentsList"></div>
+    </section>
+
+    <!-- 2. تعديل محتوى الموقع والأسماء -->
+    <section class="panel" id="panel-content">
+      <h2 data-i18n="contentTitle">تعديل بيانات القسم والموقع</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label data-i18n="deptNameAr">اسم القسم (عربي)</label>
+          <input id="deptNameAr" value="قسم هندسة الشبكات وبرمجيات الحاسوب" />
+        </div>
+        <div class="field">
+          <label data-i18n="deptNameEn">Department Name (English)</label>
+          <input id="deptNameEn" dir="ltr" value="Network & Software Engineering Dept." />
+        </div>
+        <div class="field">
+          <label data-i18n="deptNameKu">ناوی بەش (کوردی)</label>
+          <input id="deptNameKu" value="بەشی ئەندازیاری تۆڕ و نەرمەکاڵای کۆمپیوتەر" />
+        </div>
+        <div class="field">
+          <label data-i18n="supervisor">المشرف العلمي</label>
+          <input id="supervisorInput" placeholder="د. ..." />
+        </div>
+      </div>
+      <div class="field">
+        <label data-i18n="teamMembers">أسماء الطلاب المنفذين (سطر لكل اسم)</label>
+        <textarea id="teamInput" placeholder="محمد سعدون&#10;..."></textarea>
+      </div>
+      <div class="field">
+        <label data-i18n="visionText">رؤية القسم ورسالته للطلبة القادمين</label>
+        <textarea id="visionInput">نهدف إلى جعل تعلم هندسة الحاسوب والشبكات تجربة تفاعلية حية تربط الجانب النظري بالتطبيق العملي والتقنيات الحديثة.</textarea>
+      </div>
+      <button class="btn btn-primary" onclick="saveSiteSettings()" data-i18n="saveChanges">حفظ التعديلات</button>
+    </section>
+
+    <!-- 3. التحكم الحر بالألوان واللغات -->
+    <section class="panel" id="panel-theme">
+      <h2 data-i18n="themeTitle">تخصيص ألوان الموقع بحرية</h2>
+      <p style="font-size:13px; color:var(--muted); margin-bottom:10px;" data-i18n="themeHint">
+        اختر أي لون يناسب هوية جامعتكم أو قسمكم (تُحفظ كمتغيرات CSS مباشرة).
+      </p>
+
+      <div class="preset-row">
+        <button class="btn btn-outline" onclick="applyPreset('academic')">هوية أكاديمية هادئة</button>
+        <button class="btn btn-outline" onclick="applyPreset('forest')">أخضر هندسي</button>
+        <button class="btn btn-outline" onclick="applyPreset('slate')">رمادي داكن احترافي</button>
+        <button class="btn btn-outline" onclick="applyPreset('warm')">دافئ كلاسيكي</button>
+      </div>
+
+      <div class="form-grid">
+        <div class="color-row">
+          <input type="color" id="colBg" value="#f4f5f7" oninput="previewColors()" />
+          <span data-i18n="colorBg">لون الخلفية</span>
+        </div>
+        <div class="color-row">
+          <input type="color" id="colSurface" value="#ffffff" oninput="previewColors()" />
+          <span data-i18n="colorSurface">لون البطاقات</span>
+        </div>
+        <div class="color-row">
+          <input type="color" id="colPrimary" value="#1f4e5f" oninput="previewColors()" />
+          <span data-i18n="colorPrimary">اللون الأساسي</span>
+        </div>
+        <div class="color-row">
+          <input type="color" id="colSecondary" value="#c06c3b" oninput="previewColors()" />
+          <span data-i18n="colorSecondary">اللون الثانوي</span>
+        </div>
+        <div class="color-row">
+          <input type="color" id="colText" value="#1c2331" oninput="previewColors()" />
+          <span data-i18n="colorText">لون النصوص</span>
+        </div>
+      </div>
+
+      <div class="font-section">
+        <h2 data-i18n="fontTitle">التحكم بحجم الخط</h2>
+        <p style="font-size:calc(var(--font-size-base) - 1px); color:var(--muted); margin-bottom:10px;" data-i18n="fontHint">
+          عدّل حجم النصوص والعناوين والأزرار بشكل مباشر وتُحفظ مع إعدادات المظهر للموقع بالكامل.
+        </p>
+
+        <div class="preset-row">
+          <button class="btn btn-outline" type="button" onclick="applyFontPreset('small')" data-i18n="fontSmall">صغير</button>
+          <button class="btn btn-outline" type="button" onclick="applyFontPreset('normal')" data-i18n="fontNormal">قياسي</button>
+          <button class="btn btn-outline" type="button" onclick="applyFontPreset('large')" data-i18n="fontLarge">كبير</button>
+        </div>
+
+        <div class="form-grid">
+          <div class="font-control">
+            <div class="font-control-head">
+              <span data-i18n="fontBaseLabel">حجم النص الأساسي</span>
+              <span class="font-value-badge" id="valFontBase">14px</span>
+            </div>
+            <input type="range" id="fontBase" min="12" max="22" step="1" value="14" oninput="previewFontSizes()" />
+          </div>
+          <div class="font-control">
+            <div class="font-control-head">
+              <span data-i18n="fontHeadingLabel">حجم العناوين</span>
+              <span class="font-value-badge" id="valFontHeading">18px</span>
+            </div>
+            <input type="range" id="fontHeading" min="14" max="30" step="1" value="18" oninput="previewFontSizes()" />
+          </div>
+          <div class="font-control">
+            <div class="font-control-head">
+              <span data-i18n="fontBtnLabel">حجم الأزرار والحقول</span>
+              <span class="font-value-badge" id="valFontBtn">13px</span>
+            </div>
+            <input type="range" id="fontBtn" min="11" max="20" step="1" value="13" oninput="previewFontSizes()" />
+          </div>
+        </div>
+
+        <div class="font-preview">
+          <h3 data-i18n="fontPreviewTitle">معاينة مباشرة لحجم الخط</h3>
+          <p data-i18n="fontPreviewBody">هذا النص يعرض الشكل الفعلي للفقرات والشرح داخل لوحة التحكم والموقع.</p>
+          <button class="btn btn-secondary" type="button" data-i18n="fontPreviewBtn">زر تجريبي</button>
+        </div>
+      </div>
+
+      <div style="margin-top:16px; display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="saveTheme()" data-i18n="saveTheme">حفظ الألوان والخط</button>
+        <button class="btn btn-outline" onclick="resetThemeAll()" data-i18n="resetTheme">إعادة الافتراضي</button>
+      </div>
+    </section>
+
+    <!-- 4. قائمة المشرفين وإعداد Firebase -->
+    <section class="panel" id="panel-admins">
+      <h2 data-i18n="adminsTitle">إدارة إيميلات المشرفين وربط Firebase</h2>
+      <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">
+        لإضافة أكثر من مشرف، أضف إيميلاتهم داخل مصفوفة <code>ADMIN_EMAILS</code> أعلى كود JavaScript وفي قواعد أمان Firestore Rules.
+      </p>
+      <div class="field">
+        <label>المشرفون المضافون حالياً (للمرجع السريع)</label>
+        <textarea id="adminsListPreview" readonly>mohamadsaadon@gmail.com</textarea>
+      </div>
+      <div class="field">
+        <label>قواعد أمان Firestore المقترحة (انسخها إلى تبويب Rules في Firebase)</label>
+        <textarea readonly dir="ltr" style="min-height:130px; font-family:monospace; font-size:12px;">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email in [
+        "ADMIN1@gmail.com",
+        "ADMIN2@gmail.com"
+      ];
+    }
+    match /comments/{docId} {
+      allow read: if resource.data.status == "approved" || isAdmin();
+      allow create: if request.resource.data.status == "pending"
+                    && request.resource.data.text is string
+                    && request.resource.data.text.size() > 0;
+      allow update, delete: if isAdmin();
+    }
+    match /site_settings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}</textarea>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+    // 1) الصق إعدادات firebaseConfig هنا عندما تنشئ المشروع في console.firebase.google.com
+    const firebaseConfig = {
+      apiKey: "AIzaSyCkuQSm5-q6xjGuinhqTKTroEPVfIIIJRk",
+      authDomain: "ar-poster2026.firebaseapp.com",
+      projectId: "ar-poster2026",
+      storageBucket: "ar-poster2026.firebasestorage.app",
+      messagingSenderId: "73367045447",
+      appId: "1:73367045447:web:52b9894b1e97f368cbf862",
+      measurementId: "G-Z7HXNXHV1P"
+    };
+
+    // 2) قائمة إيميلات المشرفين (أضف أي عدد من الإيميلات هنا وفي Firestore Rules)
+    const ADMIN_EMAILS = [
+      "ADMIN1@gmail.com",
+      "ADMIN2@gmail.com"
+    ];
+
+    const I18N = {
+      ar: {
+        dir: "rtl",
+        appTitle: "لوحة إدارة البوابة",
+        appSub: "إدارة التعليقات، المحتوى، الألوان، واللغات",
+        backHome: "العودة للموقع",
+        logout: "خروج",
+        loginTitle: "تسجيل دخول المشرفين",
+        loginHint: "سجّل الدخول بإيميل مضاف في قائمة ADMIN_EMAILS.",
+        email: "البريد الإلكتروني",
+        password: "كلمة المرور",
+        signIn: "دخول",
+        statPending: "بانتظار المراجعة",
+        statApproved: "منشور ومعتمد",
+        statRejected: "مرفوض",
+        tabComments: "إدارة التعليقات",
+        tabContent: "محتوى الموقع والأسماء",
+        tabTheme: "الألوان والخط واللغات",
+        tabAdmins: "المشرفون وFirebase",
+        commentsTitle: "مراجعة تعليقات الطلاب والزوار",
+        filterAll: "الكل",
+        filterPending: "قيد الانتظار",
+        filterApproved: "المعتمدة",
+        filterRejected: "المرفوضة",
+        addDemo: "+ تعليق تجريبي",
+        contentTitle: "تعديل بيانات القسم والموقع",
+        deptNameAr: "اسم القسم (عربي)",
+        deptNameEn: "Department Name (English)",
+        deptNameKu: "ناوی بەش (کوردی)",
+        supervisor: "المشرف العلمي",
+        teamMembers: "أسماء الطلاب المنفذين (سطر لكل اسم)",
+        visionText: "رؤية القسم ورسالته للطلبة القادمين",
+        saveChanges: "حفظ التعديلات",
+        themeTitle: "تخصيص ألوان الموقع بحرية",
+        themeHint: "اختر أي لون يناسب هوية جامعتكم أو قسمكم (تُحفظ كمتغيرات CSS مباشرة).",
+        colorBg: "لون الخلفية",
+        colorSurface: "لون البطاقات",
+        colorPrimary: "اللون الأساسي",
+        colorSecondary: "اللون الثانوي",
+        colorText: "لون النصوص",
+        fontTitle: "التحكم بحجم الخط",
+        fontHint: "عدّل حجم النصوص والعناوين والأزرار بشكل مباشر وتُحفظ مع إعدادات المظهر للموقع بالكامل.",
+        fontSmall: "صغير",
+        fontNormal: "قياسي",
+        fontLarge: "كبير",
+        fontBaseLabel: "حجم النص الأساسي",
+        fontHeadingLabel: "حجم العناوين",
+        fontBtnLabel: "حجم الأزرار والحقول",
+        fontPreviewTitle: "معاينة مباشرة لحجم الخط",
+        fontPreviewBody: "هذا النص يعرض الشكل الفعلي للفقرات والشرح داخل لوحة التحكم والموقع.",
+        fontPreviewBtn: "زر تجريبي",
+        saveTheme: "حفظ الألوان والخط",
+        resetTheme: "إعادة الافتراضي",
+        adminsTitle: "إدارة إيميلات المشرفين وربط Firebase",
+        approve: "موافقة ونشر",
+        reject: "رفض",
+        remove: "حذف"
+      },
+      en: {
+        dir: "ltr",
+        appTitle: "Portal Admin Dashboard",
+        appSub: "Manage comments, content, colors, and languages",
+        backHome: "Back to Site",
+        logout: "Sign Out",
+        loginTitle: "Admin Sign In",
+        loginHint: "Sign in with an email listed in ADMIN_EMAILS.",
+        email: "Email",
+        password: "Password",
+        signIn: "Sign In",
+        statPending: "Pending Review",
+        statApproved: "Approved",
+        statRejected: "Rejected",
+        tabComments: "Comments",
+        tabContent: "Site Content",
+        tabTheme: "Colors, Font & Languages",
+        tabAdmins: "Admins & Firebase",
+        commentsTitle: "Moderate Student & Visitor Comments",
+        filterAll: "All",
+        filterPending: "Pending",
+        filterApproved: "Approved",
+        filterRejected: "Rejected",
+        addDemo: "+ Demo Comment",
+        contentTitle: "Edit Department & Site Details",
+        deptNameAr: "Department Name (Arabic)",
+        deptNameEn: "Department Name (English)",
+        deptNameKu: "Department Name (Kurdish)",
+        supervisor: "Supervisor",
+        teamMembers: "Project Team Members (one per line)",
+        visionText: "Department Vision & Message",
+        saveChanges: "Save Changes",
+        themeTitle: "Freeform Theme Colors",
+        themeHint: "Pick any colors matching your department identity (stored as CSS variables).",
+        colorBg: "Background Color",
+        colorSurface: "Card Surface",
+        colorPrimary: "Primary Color",
+        colorSecondary: "Secondary Color",
+        colorText: "Text Color",
+        fontTitle: "Font Size Control",
+        fontHint: "Adjust body, heading, and button sizes live and save them with your site theme.",
+        fontSmall: "Compact",
+        fontNormal: "Default",
+        fontLarge: "Large",
+        fontBaseLabel: "Base Text Size",
+        fontHeadingLabel: "Heading Size",
+        fontBtnLabel: "Button & Input Size",
+        fontPreviewTitle: "Live Font Size Preview",
+        fontPreviewBody: "This sample shows how paragraphs and descriptions will appear across the dashboard and site.",
+        fontPreviewBtn: "Sample Button",
+        saveTheme: "Save Colors & Font",
+        resetTheme: "Reset Default",
+        adminsTitle: "Admin Emails & Firebase Setup",
+        approve: "Approve",
+        reject: "Reject",
+        remove: "Delete"
+      },
+      ku: {
+        dir: "rtl",
+        appTitle: "پانێڵی بەڕێوەبەر",
+        appSub: "بەڕێوەبردنی بۆچوون، ناوەڕۆک، ڕەنگ، و زمانەکان",
+        backHome: "گەڕانەوە بۆ ماڵپەڕ",
+        logout: "چوونەدەرەوە",
+        loginTitle: "چوونەژوورەوەی بەڕێوەبەران",
+        loginHint: "بە ئیمەیڵێک کە لە ADMIN_EMAILS دا هەیە بچۆ ژوورەوە.",
+        email: "ئیمەیڵ",
+        password: "وشەی نهێنی",
+        signIn: "چوونەژوورەوە",
+        statPending: "چاوەڕێی پەسەندکردن",
+        statApproved: "بڵاوکراوەتەوە",
+        statRejected: "ڕەتکراوەتەوە",
+        tabComments: "بۆچوونەکان",
+        tabContent: "ناوەڕۆکی ماڵپەڕ",
+        tabTheme: "ڕەنگ و فۆنت و زمانەکان",
+        tabAdmins: "بەڕێوەبەر و Firebase",
+        commentsTitle: "پێداچوونەوەی بۆچوونەکانی خوێندکاران",
+        filterAll: "هەموو",
+        filterPending: "چاوەڕێ",
+        filterApproved: "پەسەندکراو",
+        filterRejected: "ڕەتکراوە",
+        addDemo: "+ بۆچوونی تاقیکردنەوە",
+        contentTitle: "دەستکاریکردنی زانیاری بەش و ماڵپەڕ",
+        deptNameAr: "ناوی بەش (عەرەبی)",
+        deptNameEn: "ناوی بەش (ئینگلیزی)",
+        deptNameKu: "ناوی بەش (کوردی)",
+        supervisor: "سەرپەرشتیاری زانستی",
+        teamMembers: "ئەندامانی تیم (هەر ناوێک لە دێڕێک)",
+        visionText: "دیدگا و پەیامی بەش",
+        saveChanges: "پاشەکەوتکردن",
+        themeTitle: "گۆڕینی ڕەنگەکانی ماڵپەڕ",
+        themeHint: "هەر ڕەنگێک هەڵبژێرە بۆ ناسنامەی بەشەکەتان.",
+        colorBg: "ڕەنگی پاشبنەما",
+        colorSurface: "ڕەنگی کارتەکان",
+        colorPrimary: "ڕەنگی سەرەکی",
+        colorSecondary: "ڕەنگی لاوەکی",
+        colorText: "ڕەنگی دەق",
+        fontTitle: "کۆنترۆڵی قەبارەی فۆنت",
+        fontHint: "قەبارەی دەق و سەردێڕ و دوگمەکان ڕاستەوخۆ بگۆڕە و لەگەڵ ڕەنگەکاندا پاشەکەوت دەبن.",
+        fontSmall: "بچووک",
+        fontNormal: "ئاسایی",
+        fontLarge: "گەورە",
+        fontBaseLabel: "قەبارەی دەقی سەرەکی",
+        fontHeadingLabel: "قەبارەی سەردێڕ",
+        fontBtnLabel: "قەبارەی دوگمە و خانەکان",
+        fontPreviewTitle: "پێشبینینی ڕاستەوخۆی قەبارەی فۆنت",
+        fontPreviewBody: "ئەم دەقە شێوەی ڕاستەقینەی پەرەگراف و ڕوونکردنەوەکان نیشان دەدات.",
+        fontPreviewBtn: "دوگمەی تاقیکردنەوە",
+        saveTheme: "پاشەکەوتکردنی ڕەنگ و فۆنت",
+        resetTheme: "گەڕاندنەوەی بنەڕەتی",
+        adminsTitle: "بەڕێوەبەران و Firebase",
+        approve: "پەسەندکردن",
+        reject: "ڕەتکردنەوە",
+        remove: "سڕینەوە"
+      }
+    };
+
+    const PRESETS = {
+      academic: { bg: "#f4f5f7", surface: "#ffffff", primary: "#1f4e5f", secondary: "#c06c3b", text: "#1c2331" },
+      forest:   { bg: "#f2f6f3", surface: "#ffffff", primary: "#1e5631", secondary: "#a47e3b", text: "#1a261f" },
+      slate:    { bg: "#141820", surface: "#1e2430", primary: "#2c6e91", secondary: "#d4843e", text: "#edf0f5" },
+      warm:     { bg: "#f8f4ee", surface: "#fffdf9", primary: "#6b3e26", secondary: "#2a6f68", text: "#261c15" }
+    };
+
+    const FONT_PRESETS = {
+      small:  { fontBase: 12, fontHeading: 15, fontBtn: 12 },
+      normal: { fontBase: 14, fontHeading: 18, fontBtn: 13 },
+      large:  { fontBase: 18, fontHeading: 24, fontBtn: 16 }
+    };
+
+    let currentLang = localStorage.getItem("portal_lang") || "ar";
+    let commentFilter = "all";
+    let isFirebaseReady = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
+    let db = null, auth = null, fs = null, authMod = null;
+    let comments = JSON.parse(localStorage.getItem("portal_comments") || "[]");
+
+    if (!comments.length && !isFirebaseReady) {
+      comments = [
+        { id: "c1", studentName: "علي حسن", component: "CPU", text: "شرح البوابات المنطقية واضح ومفيد جداً في المختبر.", status: "pending" },
+        { id: "c2", studentName: "زينب كريم", component: "Motherboard", text: "أعجبني توضيح الجسر الشمالي والجنوبي.", status: "approved" }
+      ];
+      localStorage.setItem("portal_comments", JSON.stringify(comments));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      setTimeout(() => (t.style.display = "none"), 2600);
+    }
+
+    function setLanguage(lang) {
+      currentLang = I18N[lang] ? lang : "ar";
+      localStorage.setItem("portal_lang", currentLang);
+      const dict = I18N[currentLang];
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = dict.dir;
+      document.getElementById("langSelect").value = currentLang;
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
+      renderComments();
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("panel-" + name).classList.add("active");
+    }
+
+    function setCommentFilter(f) {
+      commentFilter = f;
+      renderComments();
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderComments() {
+      const dict = I18N[currentLang];
+      document.getElementById("statPending").textContent = comments.filter((c) => c.status === "pending").length;
+      document.getElementById("statApproved").textContent = comments.filter((c) => c.status === "approved").length;
+      document.getElementById("statRejected").textContent = comments.filter((c) => c.status === "rejected").length;
+
+      const listEl = document.getElementById("commentsList");
+      const filtered = commentFilter === "all" ? comments : comments.filter((c) => c.status === commentFilter);
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<p style="color:var(--muted); font-size:13px; margin-top:10px;">—</p>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((c) => `
+        <div class="comment-item">
+          <div class="comment-head">
+            <strong>${escapeHtml(c.studentName)} <small style="color:var(--muted);">(${escapeHtml(c.component || "General")})</small></strong>
+            <span class="badge ${c.status}">${c.status}</span>
+          </div>
+          <p style="font-size:var(--font-size-base);">${escapeHtml(c.text)}</p>
+          <div class="comment-actions">
+            <button class="btn btn-ok" onclick="updateStatus('${c.id}', 'approved')">${dict.approve}</button>
+            <button class="btn btn-outline" onclick="updateStatus('${c.id}', 'rejected')">${dict.reject}</button>
+            <button class="btn btn-danger" onclick="deleteComment('${c.id}')">${dict.remove}</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function updateStatus(id, status) {
+      if (isFirebaseReady && db && fs) {
+        await fs.updateDoc(fs.doc(db, "comments", id), { status });
+      }
+      comments = comments.map((c) => (c.id === id ? { ...c, status } : c));
+      localStorage.setItem("portal_comments", JSON.stringify(comments));
+      renderComments();
+      showToast("تم تحديث حالة التعليق ✓");
+    }
+
+    async function deleteComment(id) {
+      if (isFirebaseReady && db && fs) {
+        await fs.deleteDoc(fs.doc(db, "comments", id));
+      }
+      comments = comments.filter((c) => c.id !== id);
+      localStorage.setItem("portal_comments", JSON.stringify(comments));
+      renderComments();
+      showToast("تم حذف التعليق");
+    }
+
+    async function addDemoComment() {
+      const sample = {
+        id: "c_" + Date.now(),
+        studentName: "طالب زائر",
+        component: "RAM",
+        text: "تجربة إرسال تعليق بحالة انتظار موافقة المشرف.",
+        status: "pending"
+      };
+      if (isFirebaseReady && db && fs) {
+        const docRef = await fs.addDoc(fs.collection(db, "comments"), {
+          studentName: sample.studentName,
+          component: sample.component,
+          text: sample.text,
+          status: "pending",
+          createdAt: fs.serverTimestamp()
+        });
+        sample.id = docRef.id;
+      }
+      comments.unshift(sample);
+      localStorage.setItem("portal_comments", JSON.stringify(comments));
+      renderComments();
+    }
+
+    function applyColorsToCSS(c) {
+      const root = document.documentElement.style;
+      if (c.bg) { root.setProperty("--bg", c.bg); document.getElementById("colBg").value = c.bg; }
+      if (c.surface) { root.setProperty("--surface", c.surface); document.getElementById("colSurface").value = c.surface; }
+      if (c.primary) { root.setProperty("--primary", c.primary); document.getElementById("colPrimary").value = c.primary; }
+      if (c.secondary) { root.setProperty("--secondary", c.secondary); document.getElementById("colSecondary").value = c.secondary; }
+      if (c.text) { root.setProperty("--text", c.text); document.getElementById("colText").value = c.text; }
+    }
+
+    function applyFontsToCSS(f) {
+      const base = Math.min(22, Math.max(12, Number(f.fontBase) || 14));
+      const heading = Math.min(30, Math.max(14, Number(f.fontHeading) || 18));
+      const btn = Math.min(20, Math.max(11, Number(f.fontBtn) || 13));
+      const root = document.documentElement.style;
+      root.setProperty("--font-size-base", base + "px");
+      root.setProperty("--font-size-heading", heading + "px");
+      root.setProperty("--font-size-btn", btn + "px");
+      document.getElementById("fontBase").value = base;
+      document.getElementById("fontHeading").value = heading;
+      document.getElementById("fontBtn").value = btn;
+      document.getElementById("valFontBase").textContent = base + "px";
+      document.getElementById("valFontHeading").textContent = heading + "px";
+      document.getElementById("valFontBtn").textContent = btn + "px";
+    }
+
+    function previewColors() {
+      applyColorsToCSS({
+        bg: document.getElementById("colBg").value,
+        surface: document.getElementById("colSurface").value,
+        primary: document.getElementById("colPrimary").value,
+        secondary: document.getElementById("colSecondary").value,
+        text: document.getElementById("colText").value
+      });
+    }
+
+    function previewFontSizes() {
+      applyFontsToCSS({
+        fontBase: document.getElementById("fontBase").value,
+        fontHeading: document.getElementById("fontHeading").value,
+        fontBtn: document.getElementById("fontBtn").value
+      });
+    }
+
+    function adjustBaseFont(delta) {
+      const nextBase = Math.min(22, Math.max(12, Number(document.getElementById("fontBase").value) + delta));
+      const nextHeading = Math.min(30, Math.max(14, nextBase + 4));
+      const nextBtn = Math.min(20, Math.max(11, nextBase - 1));
+      applyFontsToCSS({ fontBase: nextBase, fontHeading: nextHeading, fontBtn: nextBtn });
+      const saved = JSON.parse(localStorage.getItem("portal_theme") || "{}");
+      saved.fontBase = nextBase;
+      saved.fontHeading = nextHeading;
+      saved.fontBtn = nextBtn;
+      localStorage.setItem("portal_theme", JSON.stringify(saved));
+    }
+
+    function applyFontPreset(name) {
+      if (!FONT_PRESETS[name]) return;
+      applyFontsToCSS(FONT_PRESETS[name]);
+    }
+
+    function applyPreset(name) {
+      if (!PRESETS[name]) return;
+      applyColorsToCSS(PRESETS[name]);
+    }
+
+    function resetThemeAll() {
+      applyColorsToCSS(PRESETS.academic);
+      applyFontsToCSS(FONT_PRESETS.normal);
+    }
+
+    async function saveTheme() {
+      const theme = {
+        bg: document.getElementById("colBg").value,
+        surface: document.getElementById("colSurface").value,
+        primary: document.getElementById("colPrimary").value,
+        secondary: document.getElementById("colSecondary").value,
+        text: document.getElementById("colText").value,
+        fontBase: Number(document.getElementById("fontBase").value),
+        fontHeading: Number(document.getElementById("fontHeading").value),
+        fontBtn: Number(document.getElementById("fontBtn").value)
+      };
+      localStorage.setItem("portal_theme", JSON.stringify(theme));
+      if (isFirebaseReady && db && fs) {
+        await fs.setDoc(fs.doc(db, "site_settings", "theme"), theme, { merge: true });
+      }
+      showToast("تم حفظ الألوان وحجم الخط ✓");
+    }
+
+    async function saveSiteSettings() {
+      const data = {
+        deptNameAr: document.getElementById("deptNameAr").value,
+        deptNameEn: document.getElementById("deptNameEn").value,
+        deptNameKu: document.getElementById("deptNameKu").value,
+        supervisor: document.getElementById("supervisorInput").value,
+        team: document.getElementById("teamInput").value,
+        vision: document.getElementById("visionInput").value,
+        defaultLang: currentLang
+      };
+      localStorage.setItem("portal_settings", JSON.stringify(data));
+      if (isFirebaseReady && db && fs) {
+        await fs.setDoc(fs.doc(db, "site_settings", "main"), data, { merge: true });
+      }
+      showToast("تم حفظ إعدادات الموقع ✓");
+    }
+
+    // تحميل البيانات المحلية عند الفتح
+    const savedTheme = JSON.parse(localStorage.getItem("portal_theme") || "null");
+    if (savedTheme) {
+      applyColorsToCSS(savedTheme);
+      applyFontsToCSS(savedTheme);
+    }
+    const savedSettings = JSON.parse(localStorage.getItem("portal_settings") || "null");
+    if (savedSettings) {
+      document.getElementById("deptNameAr").value = savedSettings.deptNameAr || "";
+      document.getElementById("deptNameEn").value = savedSettings.deptNameEn || "";
+      document.getElementById("deptNameKu").value = savedSettings.deptNameKu || "";
+      document.getElementById("supervisorInput").value = savedSettings.supervisor || "";
+      document.getElementById("teamInput").value = savedSettings.team || "";
+      document.getElementById("visionInput").value = savedSettings.vision || "";
+    }
+    document.getElementById("adminsListPreview").value = ADMIN_EMAILS.join("\n");
+
+    // تفعيل Firebase الحقيقي عند لصق firebaseConfig
+    async function initFirebase() {
+      if (!isFirebaseReady) return;
+      const appMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+      fs = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+      authMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
+      const app = appMod.initializeApp(firebaseConfig);
+      db = fs.getFirestore(app);
+      auth = authMod.getAuth(app);
+
+      document.getElementById("modeText").textContent = "متصل بـ Firebase Firestore";
+      document.getElementById("authBox").style.display = "block";
+      document.getElementById("adminMain").style.display = "none";
+
+      authMod.onAuthStateChanged(auth, async (user) => {
+        if (user && ADMIN_EMAILS.map((e) => e.toLowerCase()).includes((user.email || "").toLowerCase())) {
+          document.getElementById("authBox").style.display = "none";
+          document.getElementById("adminMain").style.display = "flex";
+          document.getElementById("logoutBtn").style.display = "inline-flex";
+          document.getElementById("adminEmailLabel").textContent = user.email;
+          const snap = await fs.getDocs(fs.collection(db, "comments"));
+          comments = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          renderComments();
+        } else {
+          document.getElementById("authBox").style.display = "block";
+          document.getElementById("adminMain").style.display = "none";
+          document.getElementById("logoutBtn").style.display = "none";
+        }
+      });
+    }
+
+    async function loginAdmin() {
+      if (!auth || !authMod) return;
+      const email = document.getElementById("loginEmail").value.trim();
+      const pass = document.getElementById("loginPassword").value;
+      try {
+        await authMod.signInWithEmailAndPassword(auth, email, pass);
+      } catch (e) {
+        alert("تعذر تسجيل الدخول: " + e.message);
+      }
+    }
+
+    async function logoutAdmin() {
+      if (auth && authMod) await authMod.signOut(auth);
+    }
+
+    // إتاحة الدوال لأزرار HTML
+    Object.assign(window, {
+      setLanguage, switchTab, setCommentFilter, updateStatus, deleteComment,
+      addDemoComment, previewColors, previewFontSizes, adjustBaseFont, applyFontPreset, applyPreset, resetThemeAll, saveTheme, saveSiteSettings,
+      loginAdmin, logoutAdmin
+    });
+
+    setLanguage(currentLang);
+    initFirebase();
+  </script>
+</body>
+</html>
