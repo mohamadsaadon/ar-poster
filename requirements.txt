@@ -1,0 +1,4 @@
+google-genai
+pillow
+python-dotenv
+pymupdf>=1.24,<2

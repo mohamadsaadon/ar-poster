@@ -1,0 +1,2855 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>البوابة التفاعلية - هندسة الشبكات وبرمجيات الحاسوب</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://aframe.io" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+
+  <!-- مكتبات A-Frame و MindAR المجانية ومفتوحة المصدر -->
+  <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.2/dist/mindar-image-aframe.prod.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    :root {
+      --font-size-base: 14px;
+      --font-size-heading: 18px;
+      --font-size-btn: 13px;
+    }
+
+    body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--portal-bg);
+      color: var(--portal-text);
+      font-size: var(--font-size-base);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* الشريط العلوي */
+    header {
+      height: 58px;
+      background: rgba(15, 23, 42, 0.92);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      z-index: 120;
+      backdrop-filter: blur(10px);
+      gap: 10px;
+    }
+
+    .brand-btn {
+      background: none;
+      border: none;
+      text-align: right;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 0;
+    }
+
+    .brand-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #38bdf8;
+    }
+
+    .brand-sub {
+      font-size: 10.5px;
+      color: #cbd5e1;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .progress-pill {
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.18);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      color: #4ade80;
+      white-space: nowrap;
+    }
+
+    .menu-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #fff;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    /* القائمة الجانبية (Drawer) */
+    .drawer-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.65);
+      z-index: 250;
+      display: none;
+      backdrop-filter: blur(4px);
+    }
+
+    .drawer-overlay.open {
+      display: block;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 84%;
+      max-width: 330px;
+      height: 100%;
+      background: #0f172a;
+      border-right: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      z-index: 260;
+      box-shadow: 6px 0 24px rgba(0, 0, 0, 0.55);
+    }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .drawer-header h2 {
+      font-size: 16px;
+      color: #38bdf8;
+    }
+
+    .close-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      width: 32px;
+      height: 32px;
+      font-size: 17px;
+      cursor: pointer;
+    }
+
+    .nav-btn {
+      width: 100%;
+      text-align: right;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #f1f5f9;
+      padding: 11px 13px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .nav-badge {
+      font-size: 10.5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.22);
+      color: #7dd3fc;
+    }
+
+    .student-box {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: auto;
+      font-size: 12px;
+      color: #cbd5e1;
+      line-height: 1.6;
+    }
+
+    /* منطقة الواقع المعزز */
+    #content-area {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #scan-guide {
+      position: absolute;
+      top: 14px;
+      left: 12px;
+      right: 12px;
+      max-width: 420px;
+      margin: 0 auto;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fbbf24;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: center;
+      z-index: 60;
+      backdrop-filter: blur(6px);
+    }
+
+    #scan-guide.detected {
+      border-color: rgba(34, 197, 94, 0.55);
+      color: #4ade80;
+    }
+
+    /* بطاقة الوصف الفورية فوق الكاميرا */
+    .live-card {
+      position: absolute;
+      bottom: 14px;
+      left: 12px;
+      right: 12px;
+      max-width: 480px;
+      margin: 0 auto;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 18px;
+      padding: 14px;
+      z-index: 70;
+      backdrop-filter: blur(10px);
+      display: none;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .live-card.visible {
+      display: block;
+    }
+
+    .live-card h3 {
+      font-size: 15.5px;
+      color: #38bdf8;
+      margin-bottom: 5px;
+    }
+
+    .live-card p {
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: #e2e8f0;
+      margin-bottom: 10px;
+    }
+
+    .card-actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary { background: #0284c7; color: #fff; }
+    .btn-success { background: #16a34a; color: #fff; }
+    .btn-accent  { background: #7c3aed; color: #fff; }
+    .btn-chat    { background: #0ea5e9; color: #082f49; }
+
+    /* النوافذ المنبثقة */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: rgba(2, 6, 23, 0.8);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: #0f172a;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .modal-header h2 {
+      font-size: 16.5px;
+      color: #38bdf8;
+    }
+
+    .section-box {
+      background: rgba(30, 41, 59, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    .section-box h3 {
+      font-size: 13.5px;
+      color: #fbbf24;
+      margin-bottom: 6px;
+    }
+
+    .section-box p,
+    .specs-list {
+      font-size: 13px;
+      line-height: 1.75;
+      color: #cbd5e1;
+    }
+
+    .specs-list {
+      padding-right: 18px;
+    }
+
+    .quiz-option {
+      width: 100%;
+      text-align: right;
+      margin-top: 8px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #f1f5f9;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+
+    .quiz-option.correct { background: rgba(34, 197, 94, 0.25); border-color: #22c55e; }
+    .quiz-option.wrong   { background: rgba(239, 68, 68, 0.25); border-color: #ef4444; }
+
+    .text-input {
+      width: 100%;
+      background: #020617;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 13px;
+      margin-top: 6px;
+      margin-bottom: 10px;
+    }
+
+    /* واجهة المساعد الذكي (Chatbot) */
+    .chat-messages {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 44vh;
+      overflow-y: auto;
+      padding: 4px 0 10px;
+    }
+
+    .chat-bubble {
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.65;
+      max-width: 90%;
+    }
+
+    .chat-bot {
+      align-self: flex-start;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: #e2e8f0;
+    }
+
+    .chat-user {
+      align-self: flex-end;
+      background: #0284c7;
+      color: #fff;
+    }
+
+    .chat-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0;
+    }
+
+    .chip-btn {
+      font-size: 11.5px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #bae6fd;
+      border-radius: 999px;
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+
+    .chat-input-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .chat-input-row input {
+      flex: 1;
+      background: #020617;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 13px;
+    }
+
+    .web-search-link {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 12px;
+      color: #38bdf8;
+      text-decoration: underline;
+    }
+
+    /* التذييل */
+    footer {
+      height: 36px;
+      background: rgba(15, 23, 42, 0.94);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: #94a3b8;
+      z-index: 120;
+    }
+
+    /* === متغيرات التصميم الحر (تتغير مباشرة من لوحة الإعدادات المدمجة) === */
+    :root {
+      --adm-bg: #f4f5f7;
+      --adm-surface: #ffffff;
+      --adm-surface-alt: #eef0f4;
+      --adm-border: #d8dce4;
+      --adm-text: #1c2331;
+      --adm-muted: #5a6578;
+      --adm-primary: #1f4e5f;
+      --adm-secondary: #c06c3b;
+      --adm-ok: #1f7a4c;
+      --adm-warn: #b4690e;
+      --adm-danger: #b42318;
+      --portal-primary: #1f4e5f;
+      --portal-secondary: #c06c3b;
+      --portal-bg: #0b0f19;
+      --portal-surface: #0f172a;
+      --portal-text: #f8fafc;
+      --font-size-base: 14px;
+      --font-size-heading: 18px;
+      --font-size-btn: 13px;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .app-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      flex-shrink: 0;
+      object-fit: cover;
+      background: var(--portal-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255,255,255,0.18);
+      overflow: hidden;
+    }
+
+    .install-pill {
+      background: var(--portal-secondary);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .modal-box, .modal-box p, .modal-box li, .section-box p, .section-box div {
+      font-size: var(--font-size-base);
+    }
+
+    .modal-header h2, .section-box h3 {
+      font-size: var(--font-size-heading);
+    }
+
+    .nav-btn, .btn {
+      font-size: var(--font-size-btn);
+    }
+
+    /* === لوحة الإدارة والإعدادات المدمجة داخل index.html (مخفية افتراضياً ولا تحجب الكاميرا) === */
+    #adminOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: var(--adm-bg);
+      color: var(--adm-text);
+      overflow-y: auto;
+      display: none;
+      font-size: var(--font-size-base);
+      line-height: 1.55;
+    }
+
+    #adminOverlay.open {
+      display: block;
+    }
+
+    .adm-topbar {
+      background: var(--adm-surface);
+      border-bottom: 1px solid var(--adm-border);
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .adm-brand h2 {
+      font-size: var(--font-size-heading);
+      color: var(--adm-primary);
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .adm-brand span {
+      font-size: calc(var(--font-size-base) - 2px);
+      color: var(--adm-muted);
+    }
+
+    .adm-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .adm-btn {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: var(--font-size-btn);
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+
+    .adm-btn-primary { background: var(--adm-primary); color: #fff; }
+    .adm-btn-secondary { background: var(--adm-secondary); color: #fff; }
+    .adm-btn-outline { background: transparent; color: var(--adm-text); border-color: var(--adm-border); }
+    .adm-btn-ok { background: var(--adm-ok); color: #fff; }
+    .adm-btn-danger { background: var(--adm-danger); color: #fff; }
+
+    .adm-container {
+      max-width: 1000px;
+      margin: 18px auto 48px;
+      padding: 0 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .adm-banner {
+      background: var(--adm-surface-alt);
+      border: 1px solid var(--adm-border);
+      border-inline-start: 4px solid var(--adm-secondary);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: calc(var(--font-size-base) - 1px);
+    }
+
+    .adm-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--adm-border);
+      padding-bottom: 8px;
+    }
+
+    .adm-tab {
+      background: var(--adm-surface);
+      color: var(--adm-text);
+      border: 1px solid var(--adm-border);
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-size: var(--font-size-btn);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .adm-tab.active {
+      background: var(--adm-primary);
+      color: #fff;
+      border-color: var(--adm-primary);
+    }
+
+    .adm-panel {
+      background: var(--adm-surface);
+      border: 1px solid var(--adm-border);
+      border-radius: 10px;
+      padding: 16px;
+      display: none;
+    }
+
+    .adm-panel.active {
+      display: block;
+    }
+
+    .adm-panel h3 {
+      font-size: var(--font-size-heading);
+      color: var(--adm-primary);
+      margin-bottom: 10px;
+    }
+
+    .adm-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 10px;
+    }
+
+    .adm-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    .adm-field label {
+      font-size: calc(var(--font-size-base) - 1.5px);
+      font-weight: 700;
+      color: var(--adm-muted);
+    }
+
+    .adm-input, .adm-select, .adm-textarea {
+      background: var(--adm-surface);
+      color: var(--adm-text);
+      border: 1px solid var(--adm-border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: var(--font-size-btn);
+      width: 100%;
+    }
+
+    .adm-textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .adm-toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      background: var(--adm-surface-alt);
+      border: 1px solid var(--adm-border);
+      border-radius: 8px;
+    }
+
+    .adm-switch {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .adm-switch input { opacity: 0; width: 0; height: 0; }
+
+    .adm-slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: #9ca3af;
+      border-radius: 999px;
+      transition: 0.2s;
+    }
+
+    .adm-slider::before {
+      content: "";
+      position: absolute;
+      height: 20px;
+      width: 20px;
+      inset-inline-start: 3px;
+      bottom: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+
+    .adm-switch input:checked + .adm-slider { background: var(--adm-ok); }
+    .adm-switch input:checked + .adm-slider::before { transform: translateX(-20px); }
+    [dir="ltr"] .adm-switch input:checked + .adm-slider::before { transform: translateX(20px); }
+
+    .adm-color-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--adm-surface-alt);
+      border: 1px solid var(--adm-border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .adm-color-row input[type="color"] {
+      width: 38px;
+      height: 30px;
+      border: none;
+      background: none;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .adm-font-card {
+      background: var(--adm-surface-alt);
+      border: 1px solid var(--adm-border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .adm-font-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+    }
+
+    .adm-font-badge {
+      background: var(--adm-surface);
+      border: 1px solid var(--adm-border);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-family: monospace;
+      font-size: 12px;
+      color: var(--adm-primary);
+      direction: ltr;
+    }
+
+    .adm-preview {
+      margin-top: 12px;
+      padding: 12px;
+      background: var(--adm-surface-alt);
+      border: 1px dashed var(--adm-border);
+      border-radius: 8px;
+    }
+
+    .adm-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+    }
+
+    .adm-stat {
+      background: var(--adm-surface);
+      border: 1px solid var(--adm-border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .adm-stat .v {
+      font-size: calc(var(--font-size-heading) + 6px);
+      font-weight: 800;
+      color: var(--adm-primary);
+    }
+
+    .adm-comment-card, .adm-sec-card {
+      background: var(--adm-surface-alt);
+      border: 1px solid var(--adm-border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .adm-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .adm-badge.pending { background: var(--adm-warn); }
+    .adm-badge.approved { background: var(--adm-ok); }
+    .adm-badge.rejected { background: var(--adm-danger); }
+
+    .adm-auth-box {
+      max-width: 400px;
+      margin: 40px auto;
+      background: var(--adm-surface);
+      border: 1px solid var(--adm-border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    #seasonalEffect {
+      display: none;
+      position: fixed;
+      inset: 58px 0 0;
+      pointer-events: none;
+      z-index: 115;
+      overflow: hidden;
+    }
+
+    body.portal-winter #seasonalEffect { display: block; }
+    #seasonalEffect::before,
+    #seasonalEffect::after {
+      content: "❄  ·  ❅   ·  ❄   ·  ❅  ·  ❄";
+      position: absolute;
+      inset-inline-start: 10%;
+      top: -30px;
+      color: rgba(219, 234, 254, 0.8);
+      font-size: 18px;
+      letter-spacing: 18px;
+      white-space: nowrap;
+      animation: snow-fall 12s linear infinite;
+    }
+    #seasonalEffect::after {
+      inset-inline-start: 55%;
+      animation-delay: -6s;
+      animation-duration: 16s;
+      opacity: 0.65;
+    }
+    @keyframes snow-fall {
+      from { transform: translateY(-30px); }
+      to { transform: translateY(105vh); }
+    }
+
+    body.portal-light {
+      background: var(--adm-bg);
+      color: var(--adm-text);
+    }
+    body.portal-light header,
+    body.portal-light .drawer,
+    body.portal-light .modal-box {
+      background: rgba(248, 250, 252, 0.97);
+      color: #172033;
+    }
+    body.portal-light .brand-title,
+    body.portal-light .brand-sub,
+    body.portal-light .drawer-header h2,
+    body.portal-light .nav-btn,
+    body.portal-light .student-box {
+      color: #172033;
+    }
+    body.portal-light .nav-btn,
+    body.portal-light .student-box,
+    body.portal-light .section-box {
+      background: #fff;
+      border-color: rgba(15, 23, 42, 0.16);
+    }
+    body.portal-light .text-input {
+      background: #fff;
+      color: #172033;
+    }
+    body.portal-light .menu-btn {
+      background: #e2e8f0;
+      border-color: rgba(15, 23, 42, 0.18);
+      color: #172033;
+    }
+
+    .adm-toast {
+      position: fixed;
+      bottom: 18px;
+      inset-inline-start: 18px;
+      background: #1c2331;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      display: none;
+      z-index: 10050;
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- الشريط العلوي -->
+  <header>
+    <div class="brand-wrap">
+      <div class="app-logo" id="headerLogoBox">
+        <svg viewBox="0 0 36 36" width="26" height="26" fill="none" aria-hidden="true">
+          <rect x="7" y="7" width="22" height="22" rx="4" stroke="#ffffff" stroke-width="2.2"/>
+          <rect x="13" y="13" width="10" height="10" rx="2" fill="#c06c3b"/>
+          <path d="M12 3v4M18 3v4M24 3v4M12 29v4M18 29v4M24 29v4M3 12h4M3 18h4M3 24h4M29 12h4M29 18h4M29 24h4" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <button class="brand-btn" onclick="openModalView('services')">
+        <span class="brand-title" id="headerDeptTitle">هندسة الشبكات وبرمجيات الحاسوب</span>
+        <span class="brand-sub" id="headerDeptSub">اضغط هنا لخدمات ومجتمع القسم</span>
+      </button>
+    </div>
+    <div class="header-actions">
+      <button id="headerInstallBtn" class="install-pill" onclick="triggerInstallApp()" data-feature="showInstall" data-i18n-portal="navInstall">تنزيل التطبيق</button>
+      <span id="progressPill" class="progress-pill">0 / 5 قطع</span>
+      <button class="menu-btn" onclick="toggleDrawer()" aria-label="القائمة">☰</button>
+    </div>
+  </header>
+
+  <!-- القائمة الجانبية (Drawer) -->
+  <div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+  <aside class="drawer" id="drawer" style="display:none;">
+    <div class="drawer-header">
+      <h2>بوابة القسم</h2>
+      <button class="close-btn" onclick="closeDrawer()">×</button>
+    </div>
+
+    <button class="nav-btn" onclick="closeDrawer(); openModalView('services')">
+      <span data-i18n-portal="navServices">خدمات ومجتمع القسم</span>
+      <span class="nav-badge">الرئيسية</span>
+    </button>
+    <button class="nav-btn" data-feature="showChat" onclick="closeDrawer(); openChatModal()">
+      <span data-i18n-portal="navChat">اسأل المساعد الذكي</span>
+      <span class="nav-badge">Chat</span>
+    </button>
+    <a class="nav-btn" data-feature="showScanner" href="./scanner.html">
+      <span data-i18n-portal="navScanner">ماسح القطع بالذكاء الاصطناعي</span>
+      <span class="nav-badge">AI</span>
+    </a>
+    <button class="nav-btn" data-feature="showChallenges" onclick="closeDrawer(); openModalView('challenges')">
+      <span data-i18n-portal="navChallenges">التحديات والألغاز</span>
+      <span class="nav-badge">تفاعلي</span>
+    </button>
+    <button class="nav-btn" data-feature="showHonor" onclick="closeDrawer(); openModalView('honor')">
+      <span data-i18n-portal="navHonor">لوحة الشرف والفريق والمشرف</span>
+      <span class="nav-badge">الشرف</span>
+    </button>
+    <button class="nav-btn" data-feature="showVision" onclick="closeDrawer(); openModalView('vision')">
+      <span data-i18n-portal="navVision">رؤية القسم ورسالتنا</span>
+    </button>
+    <button class="nav-btn" data-feature="showComments" onclick="closeDrawer(); openModalView('comments')">
+      <span data-i18n-portal="navComments">تعليقات الطلاب والزوار</span>
+      <span class="nav-badge">Firebase</span>
+    </button>
+    <div id="customSectionsNav"></div>
+    <button class="nav-btn" data-feature="showInstall" onclick="closeDrawer(); triggerInstallApp()">
+      <span data-i18n-portal="navInstall">تنزيل التطبيق على الهاتف</span>
+      <span class="nav-badge">App</span>
+    </button>
+    <button class="nav-btn" data-feature="showProfile" onclick="closeDrawer(); openModalView('profile')">
+      <span data-i18n-portal="navProfile">تسجيل اسم الطالب / الزائر</span>
+    </button>
+    <div class="student-box" id="visitorPreferences">
+      <strong>إعدادات العرض على هذا الجهاز</strong>
+      <div class="adm-field" style="margin:10px 0 0;">
+        <label for="visitorLangSelect">اللغة</label>
+        <select class="adm-select" id="visitorLangSelect" onchange="portalSetLanguage(this.value)">
+          <option value="ar">العربية</option>
+          <option value="en">English</option>
+          <option value="ku">کوردی</option>
+        </select>
+      </div>
+      <div class="adm-actions" style="margin-top:8px;">
+        <button class="adm-btn adm-btn-outline" type="button" onclick="portalAdjustFont(-1)" aria-label="تصغير الخط">A−</button>
+        <button class="adm-btn adm-btn-outline" type="button" onclick="portalAdjustFont(1)" aria-label="تكبير الخط">A+</button>
+      </div>
+      <div class="adm-field" style="margin:8px 0 0;">
+        <label for="visitorSeasonSelect">الفصل أو المناسبة</label>
+        <select class="adm-select" id="visitorSeasonSelect" onchange="portalChooseSeason(this.value)">
+          <option value="">جاري تحميل الخيارات...</option>
+        </select>
+      </div>
+    </div>
+    <button class="nav-btn" onclick="closeDrawer(); openAdminPanel()">
+      <span data-i18n-portal="navAdmin">لوحة الإدارة والإعدادات</span>
+      <span class="nav-badge">Admin</span>
+    </button>
+
+    <div class="student-box" id="drawerProfileBox">
+      مرحباً بك! يمكنك تسجيل اسمك لحفظ تقدمك في استكشاف قطع الحاسوب داخل المتصفح.
+    </div>
+  </aside>
+
+  <!-- المنطقة الرئيسية: كاميرا الواقع المعزز -->
+  <div id="content-area">
+    <div id="scan-guide" data-i18n-portal="scanGuide">وجّه الكاميرا نحو أي بطاقة مكون في البوستر</div>
+
+    <a-scene
+      mindar-image="imageTargetSrc: ./targets.mind; maxTrack: 1; uiScanning: yes;"
+      color-space="sRGB"
+      renderer="colorManagement: true, physicallyCorrectLights"
+      vr-mode-ui="enabled: false"
+      device-orientation-permission-ui="enabled: false"
+    >
+      <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+
+      <!-- 0: CPU -->
+      <a-entity id="target-0" mindar-image-target="targetIndex: 0">
+        <a-entity animation="property: rotation; to: 0 360 0; loop: true; dur: 9000; easing: linear">
+          <a-box position="0 0 0.14" width="0.65" height="0.65" depth="0.05" color="#1e293b"></a-box>
+          <a-box position="-0.16 0.12 0.18" width="0.26" height="0.22" depth="0.04" color="#0284c7"></a-box>
+          <a-text value="ALU\n(Gates)" align="center" position="-0.16 0.12 0.21" scale="0.2 0.2 0.2" color="#fff"></a-text>
+          <a-box position="0.16 0.12 0.18" width="0.26" height="0.22" depth="0.04" color="#7c3aed"></a-box>
+          <a-text value="CU\n(Control)" align="center" position="0.16 0.12 0.21" scale="0.18 0.18 0.18" color="#fff"></a-text>
+          <a-box position="0 -0.15 0.18" width="0.58" height="0.18" depth="0.04" color="#0d9488"></a-box>
+          <a-text value="Registers & Cache (SRAM)" align="center" position="0 -0.15 0.21" scale="0.18 0.18 0.18" color="#fff"></a-text>
+        </a-entity>
+      </a-entity>
+
+      <!-- 1: RAM -->
+      <a-entity id="target-1" mindar-image-target="targetIndex: 1">
+        <a-entity animation="property: rotation; to: 0 360 0; loop: true; dur: 9000; easing: linear">
+          <a-box position="0 0 0.14" width="0.9" height="0.3" depth="0.04" color="#15803d"></a-box>
+          <a-box position="-0.26 0 0.18" width="0.18" height="0.18" depth="0.03" color="#0f172a"></a-box>
+          <a-text value="1T1C\nCell" align="center" position="-0.26 0 0.20" scale="0.16 0.16 0.16" color="#4ade80"></a-text>
+          <a-box position="0 0 0.18" width="0.18" height="0.18" depth="0.03" color="#0f172a"></a-box>
+          <a-text value="Row/Col\nMatrix" align="center" position="0 0 0.20" scale="0.14 0.14 0.14" color="#4ade80"></a-text>
+          <a-box position="0.26 0 0.18" width="0.18" height="0.18" depth="0.03" color="#0f172a"></a-box>
+          <a-text value="Sense\nAmp" align="center" position="0.26 0 0.20" scale="0.15 0.15 0.15" color="#4ade80"></a-text>
+        </a-entity>
+      </a-entity>
+
+      <!-- 2: ROM -->
+      <a-entity id="target-2" mindar-image-target="targetIndex: 2">
+        <a-entity animation="property: rotation; to: 0 360 0; loop: true; dur: 9000; easing: linear">
+          <a-box position="0 0 0.14" width="0.65" height="0.42" depth="0.07" color="#0f172a"></a-box>
+          <a-box position="0 0.05 0.19" width="0.48" height="0.16" depth="0.03" color="#1d4ed8"></a-box>
+          <a-text value="BIOS / UEFI Matrix" align="center" position="0 0.05 0.21" scale="0.2 0.2 0.2" color="#fff"></a-text>
+          <a-text value="Floating-Gate MOSFET" align="center" position="0 -0.1 0.19" scale="0.17 0.17 0.17" color="#38bdf8"></a-text>
+        </a-entity>
+      </a-entity>
+
+      <!-- 3: Motherboard -->
+      <a-entity id="target-3" mindar-image-target="targetIndex: 3">
+        <a-entity animation="property: rotation; to: 0 360 0; loop: true; dur: 11000; easing: linear">
+          <a-box position="0 0 0.12" width="0.95" height="0.82" depth="0.04" color="#1e3a8a"></a-box>
+          <a-box position="-0.22 0.2 0.16" width="0.28" height="0.24" depth="0.04" color="#cbd5e1"></a-box>
+          <a-text value="CPU\nSocket" align="center" position="-0.22 0.2 0.19" scale="0.18 0.18 0.18" color="#0f172a"></a-text>
+          <a-box position="0.24 0.2 0.16" width="0.14" height="0.32" depth="0.04" color="#22c55e"></a-box>
+          <a-text value="RAM\nSlots" align="center" position="0.24 0.2 0.19" scale="0.15 0.15 0.15" color="#0f172a"></a-text>
+          <a-box position="-0.15 -0.08 0.16" width="0.28" height="0.18" depth="0.04" color="#f59e0b"></a-box>
+          <a-text value="Northbridge" align="center" position="-0.15 -0.08 0.19" scale="0.14 0.14 0.14" color="#0f172a"></a-text>
+          <a-box position="0.22 -0.22 0.16" width="0.28" height="0.18" depth="0.04" color="#ef4444"></a-box>
+          <a-text value="Southbridge" align="center" position="0.22 -0.22 0.19" scale="0.14 0.14 0.14" color="#fff"></a-text>
+        </a-entity>
+      </a-entity>
+
+      <!-- 4: Storage -->
+      <a-entity id="target-4" mindar-image-target="targetIndex: 4">
+        <a-entity animation="property: rotation; to: 0 360 0; loop: true; dur: 9000; easing: linear">
+          <a-box position="0 0 0.14" width="0.65" height="0.72" depth="0.07" color="#334155"></a-box>
+          <a-cylinder position="0 0.14 0.19" radius="0.16" height="0.02" rotation="90 0 0" color="#e2e8f0"></a-cylinder>
+          <a-text value="HDD Platter" align="center" position="0 0.14 0.22" scale="0.14 0.14 0.14" color="#0f172a"></a-text>
+          <a-box position="0 -0.18 0.19" width="0.52" height="0.18" depth="0.03" color="#0f172a"></a-box>
+          <a-text value="SSD NAND Flash" align="center" position="0 -0.18 0.21" scale="0.16 0.16 0.16" color="#fbbf24"></a-text>
+        </a-entity>
+      </a-entity>
+    </a-scene>
+
+    <!-- بطاقة الشرح التلقائية عند الرصد -->
+    <div class="live-card" id="liveCard">
+      <h3 id="liveTitle"></h3>
+      <p id="liveSummary"></p>
+      <div class="card-actions">
+        <button class="btn btn-primary" onclick="openInfoModal()">الشرح والبوابات</button>
+        <button class="btn btn-chat" onclick="openChatModal()">اسأل المساعد 💬</button>
+        <button class="btn btn-success" onclick="openQuizModal()">اختبار قصير</button>
+        <button class="btn btn-accent" onclick="readAloud()">استمع 🔊</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- التذييل -->
+  <footer>قسم هندسة الشبكات وبرمجيات الحاسوب - مشروع الواقع المعزز التفاعلي</footer>
+
+  <!-- نافذة منبثقة موحدة لكل الأقسام -->
+  <div class="modal-overlay" id="modalOverlay" onclick="if(event.target === this) closeModal()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modalTitle">العنوان</h2>
+        <button class="close-btn" onclick="closeModal()">×</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    // (اختياري) إذا ربطت خادم وسيط (Proxy / Cloudflare Worker) لـ Gemini API ضع رابطه هنا
+    // تنبيه أمني: لا تضع مفتاح API سري مباشرة داخل ملف HTML عام على GitHub Pages
+    const AI_PROXY_ENDPOINT = "";
+
+    const COMPONENTS_DATA = {
+      0: {
+        name: "وحدة المعالجة المركزية (CPU)",
+        shortSummary: "عقل الحاسوب: ينفذ التعليمات عبر وحدة الحساب والمنطق (ALU) ووحدة التحكم (CU) المبنية من البوابات المنطقية.",
+        description: "تُنفّذ وحدة المعالجة المركزية دورة الجلب وفك التشفير والتنفيذ (Fetch - Decode - Execute). في المعالجات الحديثة قد يُدمج متحكم الذاكرة داخل المعالج لتسريع الاتصال بالـ RAM.",
+        architecture: [
+          "وحدة الحساب والمنطق (ALU): الجمع والطرح والعمليات المنطقية والمقارنات.",
+          "وحدة التحكم (CU): تنسق انتقال البيانات والتعليمات.",
+          "المسجلات (Registers) وذاكرة الكاش (L1/L2/L3): تخزين فائق السرعة داخل الشريحة."
+        ],
+        gates: [
+          "بوابات AND، OR، NOT، NAND، NOR، وXOR المصنوعة من ترانزستورات CMOS.",
+          "دوائر الجامع (Half/Full Adder) المعتمدة على XOR وAND.",
+          "المُختارات (Multiplexers) وفاكّات التشفير (Decoders)."
+        ],
+        memoryBuild: [
+          "المسجلات تُبنى من دوائر Flip-Flop (مثل D Flip-Flop).",
+          "ذاكرة الكاش تُبنى بطريقة SRAM باستخدام 6 ترانزستورات للخلية الواحدة (6T Cell)."
+        ],
+        quiz: {
+          q: "ما البوابة المنطقية التي تُستخدم مع AND لبناء دائرة الجامع (Adder) داخل الـ ALU؟",
+          options: ["بوابة XOR", "بوابة NOT فقط", "مكثف DRAM"],
+          answer: 0
+        }
+      },
+      1: {
+        name: "الذاكرة المؤقتة (RAM)",
+        shortSummary: "ذاكرة وصول عشوائي متطايرة تتكون من مصفوفة صفوف وأعمدة، كل خلية فيها ترانزستور ومكثف (1T1C).",
+        description: "تحتفظ ذاكرة RAM بالبرامج والبيانات المفتوحة حالياً ليصل إليها المعالج بسرعة عالية وتُفرَّغ عند انقطاع الكهرباء.",
+        architecture: [
+          "مصفوفة الخلايا: صفوف (Wordlines) وأعمدة (Bitlines).",
+          "فاكّ شفرة العناوين (Address Decoder).",
+          "مضخمات الإحساس (Sense Amplifiers) لقراءة وإعادة شحن الخلايا."
+        ],
+        gates: [
+          "بوابات NAND / NOR / AND داخل Address Decoder.",
+          "بوابات منطقية ودوائر Flip-Flop داخل متحكم التوقيت والإنعاش (Refresh)."
+        ],
+        memoryBuild: [
+          "في DRAM (DDR4/DDR5) تتكون كل خلية (Bit) من ترانزستور واحد + مكثف واحد (1T1C).",
+          "بسبب تسرب الشحنة تُنعَش الخلايا آلاف المرات في الثانية؛ وهي ذاكرة متطايرة (Volatile)."
+        ],
+        quiz: {
+          q: "ممّ تتكون الخلية الواحدة (Bit) في ذاكرة DRAM؟",
+          options: ["ترانزستور واحد ومكثف واحد (1T1C)", "قرص ممغنط", "بوابة XOR فقط"],
+          answer: 0
+        }
+      },
+      2: {
+        name: "الذاكرة الدائمية (ROM)",
+        shortSummary: "ذاكرة غير متطايرة تحتفظ ببرنامج الإقلاع (BIOS/UEFI) عبر ترانزستورات البوابة العائمة.",
+        description: "تبدأ عملها فور تشغيل الحاسوب لإجراء الفحص الذاتي للمكونات (POST) وتسليم التشغيل للنظام.",
+        architecture: [
+          "مصفوفة تخزين دائمة مرتبطة بـ Address Decoder.",
+          "رقاقة BIOS أو UEFI Flash على اللوحة الأم.",
+          "واجهة SPI لنقل تعليمات الإقلاع إلى الجسر الجنوبي أو PCH."
+        ],
+        gates: [
+          "مصفوفة بوابات OR / AND في Mask ROM وPROM.",
+          "فاكّات التشفير (Decoders) المبنية من NOT وAND."
+        ],
+        memoryBuild: [
+          "في EEPROM وFlash الحديثة: ترانزستور البوابة العائمة (Floating-Gate MOSFET) يحبس الإلكترونات داخل طبقة معزولة لتبقى البيانات محفوظة بلا كهرباء."
+        ],
+        quiz: {
+          q: "أي ترانزستور يحفظ البيانات بشكل دائم في شرائح EEPROM وFlash ROM؟",
+          options: ["Floating-Gate MOSFET", "مكثف DRAM عادي", "مرحل كهروميكانيكي"],
+          answer: 0
+        }
+      },
+      3: {
+        name: "اللوحة الأم (Motherboard)",
+        shortSummary: "المنصة الرئيسية التي تربط جميع المكونات وتضم الجسر الشمالي والجنوبي (أو شريحة PCH).",
+        description: "تنقل البيانات والطاقة عبر نواقل البيانات والعناوين والتحكم (Data / Address / Control Buses) بين كل أجزاء الحاسوب.",
+        architecture: [
+          "الجسر الشمالي (Northbridge): يربط CPU بذاكرة RAM وكرت الشاشة (دُمج حديثاً داخل المعالج).",
+          "الجسر الجنوبي (Southbridge): يدير SATA وUSB والصوت والشبكة وBIOS/ROM (تطور إلى PCH).",
+          "مقبس المعالج، شقوق RAM، ومنافذ التوسعة PCIe وM.2."
+        ],
+        gates: [
+          "شرائح الجسر (Chipset) تضم ملايين البوابات المنطقية لتوجيه الإشارات.",
+          "دوائر التحكم بالناقل (Bus Arbiters) ومقارنات العناوين (XNOR / AND)."
+        ],
+        memoryBuild: [
+          "تحتضن شريحة BIOS/UEFI (ROM) وذاكرة CMOS الصغيرة المدعومة ببطارية لحفظ الوقت وإعدادات الإقلاع."
+        ],
+        quiz: {
+          q: "أي شريحة كانت مسؤولة تقليدياً عن ربط المعالج بذاكرة RAM وكرت الشاشة؟",
+          options: ["الجسر الشمالي (Northbridge)", "الجسر الجنوبي (Southbridge)", "ذاكرة CMOS"],
+          answer: 0
+        }
+      },
+      4: {
+        name: "وحدات التخزين (Storage)",
+        shortSummary: "حفظ دائم للنظام والملفات: مغناطيسياً في HDD أو إلكترونياً عبر خلايا NAND Flash في SSD.",
+        description: "تحفظ البيانات بشكل غير متطاير (Non-Volatile) لعقود أو سنوات، وأبرزها الأقراص الميكانيكية HDD والأقراص السريعة SSD/NVMe.",
+        architecture: [
+          "HDD: أقراص ممغنطة (Platters) + ذراع ورأس قراءة/كتابة متحرك.",
+          "SSD: شرائح NAND Flash + متحكم (Controller) + أحياناً DRAM Cache.",
+          "منافذ SATA وNVMe عبر M.2/PCIe."
+        ],
+        gates: [
+          "متحكم SSD ينفذ تصحيح الأخطاء (ECC) وتوزيع الكتابة (Wear Leveling) عبر بوابات ودوائر منطقية.",
+          "سمّيت NAND Flash لأن خلاياها متصلة على التوالي بطريقة تشبه بوابة NAND."
+        ],
+        memoryBuild: [
+          "في HDD: تُخزّن البتات بتغيير اتجاه المجال المغناطيسي على القطاعات.",
+          "في SSD: تُحبس الإلكترونات داخل خلايا Charge-Trap أو Floating-Gate بمستويات جهد (SLC / MLC / TLC / QLC)."
+        ],
+        quiz: {
+          q: "لماذا سميت ذاكرة الـ SSD باسم NAND Flash؟",
+          options: ["لأن خلاياها موصلة بطريقة تشبه بوابة NAND", "لأنها تعمل بالمغناطيس", "لأنها متطايرة"],
+          answer: 0
+        }
+      }
+    };
+
+    const PORTAL_I18N = {
+      ar: {
+        scanGuide: "وجّه الكاميرا نحو أي بطاقة مكون في البوستر",
+        navServices: "خدمات ومجتمع القسم", navChat: "اسأل المساعد الذكي",
+        navScanner: "ماسح القطع بالذكاء الاصطناعي", navChallenges: "التحديات والألغاز",
+        navHonor: "لوحة الشرف والفريق والمشرف", navVision: "رؤية القسم ورسالتنا",
+        navComments: "تعليقات الطلاب والزوار", navInstall: "تنزيل التطبيق على الهاتف",
+        navProfile: "تسجيل اسم الطالب / الزائر", navAdmin: "لوحة الإدارة والإعدادات"
+      },
+      en: {
+        scanGuide: "Point the camera at any component card on the poster",
+        navServices: "Department services", navChat: "Ask the smart assistant",
+        navScanner: "AI component scanner", navChallenges: "Challenges and puzzles",
+        navHonor: "Honor roll, team and supervisor", navVision: "Department vision",
+        navComments: "Student and visitor comments", navInstall: "Install app on phone",
+        navProfile: "Register student / visitor name", navAdmin: "Admin settings"
+      },
+      ku: {
+        scanGuide: "کامێرا بەرەو هەر کارتی پێکهاتەیەک لە پۆستەرەکە بگرە",
+        navServices: "خزمەتگوزارییەکانی بەش", navChat: "پرسیار لە یاریدەدەری زیرەک بکە",
+        navScanner: "سکانەری زیرەکی پێکهاتەکان", navChallenges: "ئەرک و مەتەڵەکان",
+        navHonor: "لیستی شانازی، تیم و سەرپەرشتیار", navVision: "دیدگای بەش",
+        navComments: "بۆچوونی قوتابیان و سەردانکەران", navInstall: "دامەزراندنی ئەپ لە مۆبایل",
+        navProfile: "تۆمارکردنی ناوی قوتابی / سەردانکەر", navAdmin: "ڕێکخستنەکانی بەڕێوەبەر"
+      }
+    };
+
+    let activeIndex = null;
+    const chatHistory = [];
+    const scanGuide = document.getElementById("scan-guide");
+    const liveCard = document.getElementById("liveCard");
+    const liveTitle = document.getElementById("liveTitle");
+    const liveSummary = document.getElementById("liveSummary");
+    const progressPill = document.getElementById("progressPill");
+    const modalOverlay = document.getElementById("modalOverlay");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalBody = document.getElementById("modalBody");
+    const drawer = document.getElementById("drawer");
+    const drawerOverlay = document.getElementById("drawerOverlay");
+
+    // ذاكرة المتصفح لتتبع التقدم واسم الطالب
+    function getExplored() {
+      try {
+        return JSON.parse(localStorage.getItem("ar_explored_parts") || "[]");
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function markExplored(idx) {
+      const list = getExplored();
+      if (!list.includes(idx)) {
+        list.push(idx);
+        localStorage.setItem("ar_explored_parts", JSON.stringify(list));
+      }
+      progressPill.textContent = `${list.length} / 5 قطع`;
+    }
+
+    function refreshProfileUI() {
+      const name = localStorage.getItem("ar_student_name") || "";
+      const list = getExplored();
+      progressPill.textContent = `${list.length} / 5 قطع`;
+      const box = document.getElementById("drawerProfileBox");
+      box.innerHTML = name
+        ? `مرحباً <strong>${name}</strong>!<br>استكشفت <strong>${list.length} من 5</strong> مكونات.`
+        : "مرحباً بك! سجّل اسمك من القائمة لحفظ تقدمك في استكشاف قطع الحاسوب داخل المتصفح.";
+    }
+
+    refreshProfileUI();
+
+    Object.keys(COMPONENTS_DATA).forEach((idx) => {
+      const el = document.getElementById(`target-${idx}`);
+      if (!el) return;
+      el.addEventListener("targetFound", () => {
+        activeIndex = Number(idx);
+        const item = COMPONENTS_DATA[idx];
+        markExplored(activeIndex);
+        refreshProfileUI();
+        scanGuide.textContent = `تم رصد: ${item.name}`;
+        scanGuide.classList.add("detected");
+        liveTitle.textContent = item.name;
+        liveSummary.textContent = item.shortSummary;
+        liveCard.classList.add("visible");
+      });
+      el.addEventListener("targetLost", () => {
+        if (activeIndex === Number(idx)) {
+          scanGuide.textContent = "وجّه الكاميرا نحو أي بطاقة مكون في البوستر";
+          scanGuide.classList.remove("detected");
+          liveCard.classList.remove("visible");
+        }
+      });
+    });
+
+    function toggleDrawer() {
+      const isOpen = drawer.style.display === "flex";
+      drawer.style.display = isOpen ? "none" : "flex";
+      drawerOverlay.classList.toggle("open", !isOpen);
+    }
+
+    function closeDrawer() {
+      drawer.style.display = "none";
+      drawerOverlay.classList.remove("open");
+    }
+
+    function openInfoModal() {
+      if (activeIndex === null) return;
+      const item = COMPONENTS_DATA[activeIndex];
+      modalTitle.textContent = item.name;
+      modalBody.innerHTML = `
+        <p style="font-size:13.5px; line-height:1.7; color:#e2e8f0;">${item.description}</p>
+        <div class="section-box"><h3>المكونات الداخلية والبنية المعمارية</h3><ul class="specs-list">${item.architecture.map((s) => `<li>${s}</li>`).join("")}</ul></div>
+        <div class="section-box"><h3>البوابات المنطقية المستخدمة</h3><ul class="specs-list">${item.gates.map((s) => `<li>${s}</li>`).join("")}</ul></div>
+        <div class="section-box"><h3>طريقة تكوين الذاكرة / التخزين</h3><ul class="specs-list">${item.memoryBuild.map((s) => `<li>${s}</li>`).join("")}</ul></div>
+        <button class="btn btn-chat" style="width:100%; margin-top:12px;" onclick="openChatModal()">اسأل المساعد عن هذه القطعة 💬</button>
+      `;
+      modalOverlay.classList.add("open");
+    }
+
+    // ---------- المساعد الذكي (Chat + بحث ويب احتياطي + جاهزية ربط Proxy) ----------
+    function openChatModal() {
+      const currentName = activeIndex !== null ? COMPONENTS_DATA[activeIndex].name : "مكونات الحاسوب";
+      modalTitle.textContent = `المساعد الذكي - ${currentName}`;
+      modalBody.innerHTML = `
+        <div class="chat-messages" id="chatMessages">
+          <div class="chat-bubble chat-bot">
+            أهلاً بك! اسألني أي سؤال عن <strong>${currentName}</strong> (مثلاً: البوابات المنطقية، الجسر الشمالي والجنوبي، كيف تتكون الذاكرة، أو الفرق بين RAM وROM).
+          </div>
+        </div>
+        <div class="chat-chips">
+          <button class="chip-btn" onclick="askQuick('ما البوابات المنطقية الموجودة فيها؟')">البوابات المنطقية</button>
+          <button class="chip-btn" onclick="askQuick('كيف تتكون الذاكرة أو التخزين؟')">تكوين الذاكرة</button>
+          <button class="chip-btn" onclick="askQuick('ما الفرق بين الجسر الشمالي والجنوبي؟')">الجسر الشمالي والجنوبي</button>
+          <button class="chip-btn" onclick="askQuick('ما الفرق بين RAM و ROM؟')">RAM مقابل ROM</button>
+        </div>
+        <div class="chat-input-row">
+          <input id="chatInput" type="text" placeholder="اكتب سؤالك هنا..." onkeydown="if(event.key==='Enter') sendChat()" />
+          <button class="btn btn-primary" onclick="sendChat()">إرسال</button>
+        </div>
+      `;
+      modalOverlay.classList.add("open");
+    }
+
+    function askQuick(text) {
+      document.getElementById("chatInput").value = text;
+      sendChat();
+    }
+
+    function appendBubble(html, who) {
+      const box = document.getElementById("chatMessages");
+      if (!box) return;
+      const div = document.createElement("div");
+      div.className = `chat-bubble ${who === "user" ? "chat-user" : "chat-bot"}`;
+      div.innerHTML = html;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function getLocalAnswer(q) {
+      const t = q.toLowerCase();
+      const ctx = activeIndex !== null ? COMPONENTS_DATA[activeIndex] : null;
+
+      if (t.includes("شمالي") || t.includes("جنوبي") || t.includes("northbridge") || t.includes("southbridge") || t.includes("pch")) {
+        return "الجسر الشمالي (Northbridge) كان يربط المعالج بالمكونات السريعة مثل RAM وكرت الشاشة (واليوم دُمجت وظائفه داخل المعالج)، أما الجسر الجنوبي (Southbridge) فيدير SATA وUSB والصوت والشبكة وBIOS/ROM (وتطور حديثاً إلى شريحة PCH).";
+      }
+      if ((t.includes("فرق") || t.includes("مقابل") || t.includes("vs")) && (t.includes("ram") || t.includes("رام")) && (t.includes("rom") || t.includes("روم"))) {
+        return "ذاكرة RAM مؤقتة وسريعة ومتطايرة (تفقد بياناتها عند إطفاء الكهرباء وتُبنى بخلية 1T1C)، أما ROM فدائمة وغير متطايرة وتحفظ برنامج الإقلاع BIOS/UEFI عبر Floating-Gate MOSFET.";
+      }
+      if (t.includes("ssd") || t.includes("hdd") || t.includes("قرص")) {
+        return "قرص HDD ميكانيكي يخزن البيانات مغناطيسياً على أقراص دوّارة (Platters) وهو أرخص وأبطأ، أما SSD فيعتمد على خلايا NAND Flash إلكترونية بلا أجزاء متحركة ما يجعله أسرع بعدة أضعاف.";
+      }
+      if (t.includes("بوابة") || t.includes("بوابات") || t.includes("gate")) {
+        if (ctx) return `البوابات المستخدمة في <strong>${ctx.name}</strong>:<br>• ${ctx.gates.join("<br>• ")}`;
+        return "تعتمد مكونات الحاسوب على بوابات CMOS الأساسية مثل AND وOR وNOT وNAND وNOR وXOR لبناء الجوامع والفاكّات والمسجلات.";
+      }
+      if (t.includes("تكوين") || t.includes("تتكون") || t.includes("ذاكرة") || t.includes("memory") || t.includes("1t1c") || t.includes("sram")) {
+        if (ctx) return `طريقة تكوين الذاكرة في <strong>${ctx.name}</strong>:<br>• ${ctx.memoryBuild.join("<br>• ")}`;
+        return "الكاش داخل CPU يُبنى بـ SRAM (6 ترانزستورات)، وRAM الشائعة بـ DRAM (ترانزستور + مكثف 1T1C)، وROM/SSD بـ Floating-Gate أو Charge-Trap Flash.";
+      }
+      if (t.includes("alu") || t.includes("حساب") || t.includes("معالج") || t.includes("cpu")) {
+        return COMPONENTS_DATA[0].architecture.join(" — ");
+      }
+      if (ctx) {
+        return `لم أجد إجابة حرفية محفوظة محلياً لهذا السؤال عن <strong>${ctx.name}</strong>، إليك ملخصها: ${ctx.shortSummary}`;
+      }
+      return null;
+    }
+
+    async function sendChat() {
+      const input = document.getElementById("chatInput");
+      if (!input) return;
+      const question = input.value.trim();
+      if (!question) return;
+      input.value = "";
+      appendBubble(question, "user");
+
+      const ctxName = activeIndex !== null ? COMPONENTS_DATA[activeIndex].name : "هندسة الحاسوب";
+
+      // 1) إذا تم ربط خادم Proxy لـ Gemini API لاحقاً
+      if (AI_PROXY_ENDPOINT) {
+        try {
+          const res = await fetch(AI_PROXY_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ context: ctxName, question })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data.reply) {
+              appendBubble(data.reply, "bot");
+              return;
+            }
+          }
+        } catch (e) {
+          console.warn("Proxy fallback to local answer", e);
+        }
+      }
+
+      // 2) الإجابة الذكية المحلية + زر بحث Google لأي سؤال خارجي
+      const local = getLocalAnswer(question);
+      const searchQuery = encodeURIComponent(`${ctxName} ${question}`);
+      const searchLink = `<br><a class="web-search-link" href="https://www.google.com/search?q=${searchQuery}" target="_blank" rel="noopener">ابحث عن هذا السؤال على الإنترنت ↗</a>`;
+
+      if (local) {
+        appendBubble(local + searchLink, "bot");
+      } else {
+        appendBubble(`هذا السؤال خارج القاعدة المحلية حالياً، يمكنك فتح البحث المباشر للحصول على أدق تفاصيل من الإنترنت:${searchLink}`, "bot");
+      }
+    }
+
+    function openQuizModal() {
+      if (activeIndex === null) return;
+      const item = COMPONENTS_DATA[activeIndex];
+      const q = item.quiz;
+      modalTitle.textContent = `اختبار: ${item.name}`;
+      modalBody.innerHTML = `
+        <p style="font-size:14.5px; font-weight:700; margin-bottom:8px;">${q.q}</p>
+        ${q.options.map((opt, i) => `<button class="quiz-option" onclick="checkQuiz(${i}, ${q.answer}, this)">${opt}</button>`).join("")}
+        <p id="quizFeedback" style="margin-top:10px; font-size:13px; font-weight:700;"></p>
+      `;
+      modalOverlay.classList.add("open");
+    }
+
+    function checkQuiz(selected, correct, btn) {
+      const btns = document.querySelectorAll(".quiz-option");
+      const fb = document.getElementById("quizFeedback");
+      btns.forEach((b) => (b.disabled = true));
+      if (selected === correct) {
+        btn.classList.add("correct");
+        fb.textContent = "إجابة صحيحة!";
+        fb.style.color = "#4ade80";
+      } else {
+        btn.classList.add("wrong");
+        btns[correct].classList.add("correct");
+        fb.textContent = "إجابة غير صحيحة، تم توضيح الإجابة الصحيحة.";
+        fb.style.color = "#f87171";
+      }
+    }
+
+    function readAloud() {
+      if (activeIndex === null || !("speechSynthesis" in window)) return;
+      const item = COMPONENTS_DATA[activeIndex];
+      window.speechSynthesis.cancel();
+      const msg = new SpeechSynthesisUtterance(`${item.name}. ${item.shortSummary}`);
+      msg.lang = "ar";
+      window.speechSynthesis.speak(msg);
+    }
+
+    function openModalView(view) {
+      if (view === "services") {
+        modalTitle.textContent = "خدمات ومجتمع القسم";
+        modalBody.innerHTML = `
+          <div class="section-box">
+            <h3>بوستر الواقع المعزز (WebAR)</h3>
+            <p>استعراض مجسمات ثلاثية الأبعاد للمكونات الخمسة فوق البوستر مباشرة.</p>
+          </div>
+          <div class="section-box">
+            <h3>ماسح القطع الحقيقية (AI)</h3>
+            <p>التعرف على قطع الحاسوب الحقيقية عبر نموذج Teachable Machine.</p>
+            <a href="./scanner.html" class="btn btn-primary" style="display:inline-block; text-decoration:none; margin-top:8px;">فتح الماسح الذكي</a>
+          </div>
+          <div class="section-box">
+            <h3>المساعد الذكي (Chat)</h3>
+            <p>دردشة تعليمية تفاعلية للإجابة عن أسئلة البوابات والذاكرة والجسر الشمالي والجنوبي مع بحث ويب مباشر.</p>
+            <button class="btn btn-chat" style="margin-top:8px;" onclick="openChatModal()">فتح المساعد</button>
+          </div>
+          <div class="section-box">
+            <h3>تعليقات الطلاب والزوار</h3>
+            <p>شاركنا رأيك أو سؤالك، وتُعرض التعليقات بعد موافقة المشرف من لوحة الإدارة.</p>
+            <button class="btn btn-primary" style="margin-top:8px;" onclick="openModalView('comments')">فتح التعليقات</button>
+          </div>
+        `;
+      } else if (view === "challenges") {
+        const explored = getExplored().length;
+        modalTitle.textContent = "التحديات والألغاز";
+        modalBody.innerHTML = `
+          <div class="section-box">
+            <h3>تحدي المستكشف</h3>
+            <p>امسح البطاقات الخمسة بالكاميرا لإكمال البوستر. تقدمك الحالي: <strong>${explored} / 5</strong>.</p>
+          </div>
+          <div class="section-box">
+            <h3>لغز هندسي سريع</h3>
+            <p>إذا انقطعت الكهرباء فجأة عن الحاسوب، فأي ذاكرة تفقد بياناتها فوراً وأي ذاكرة تحتفظ ببرنامج الإقلاع؟</p>
+            <p style="color:#4ade80; margin-top:6px;">تلميح: امسح بطاقتي RAM وROM للتأكد من الحل!</p>
+          </div>
+        `;
+      } else if (view === "honor") {
+        const s = window.__portalSettings || {};
+        const teamHtml = (s.team || "أضف أسماء فريق العمل من لوحة الإدارة (admin.html).")
+          .split("\n").map(t => t.trim()).filter(Boolean).map(t => `<div>• ${escapePortalHtml(t)}</div>`).join("");
+        const supText = s.supervisor || "د. / اسم المشرف — قسم هندسة الشبكات وبرمجيات الحاسوب.";
+        modalTitle.textContent = "فريق المشروع والمشرف";
+        modalBody.innerHTML = `
+          <div class="section-box">
+            <h3>الطلاب المنفذون للمشروع</h3>
+            <div>${teamHtml}</div>
+          </div>
+          <div class="section-box">
+            <h3>المشرف العلمي</h3>
+            <p>${escapePortalHtml(supText)}</p>
+          </div>
+        `;
+      } else if (view === "vision") {
+        const s = window.__portalSettings || {};
+        const visText = s.vision || "نهدف إلى جعل تعلم هندسة الحاسوب والشبكات تجربة تفاعلية حية تربط الجانب النظري بالتطبيق العملي والتقنيات الحديثة مثل الواقع المعزز والذكاء الاصطناعي.";
+        modalTitle.textContent = "رؤية القسم ورسالتنا";
+        modalBody.innerHTML = `
+          <div class="section-box">
+            <h3>رسالتنا للطلبة القادمين</h3>
+            <p>${escapePortalHtml(visText)}</p>
+          </div>
+        `;
+      } else if (view === "comments") {
+        const savedName = localStorage.getItem("ar_student_name") || "";
+        modalTitle.textContent = "تعليقات الطلاب والزوار";
+        modalBody.innerHTML = `
+          <div class="section-box">
+            <h3>إضافة تعليق جديد</h3>
+            <p style="font-size:12px; color:#cbd5e1; margin-bottom:8px;">يُرسل التعليق بحالة انتظار (Pending) ويظهر هنا بعد موافقة المشرف.</p>
+            <input id="commentNameInput" class="text-input" type="text" value="${escapePortalHtml(savedName)}" placeholder="اسمك (اختياري)" />
+            <select id="commentComponentInput" class="text-input" style="margin-top:8px;">
+              <option value="General">عام</option>
+              <option value="CPU">CPU</option>
+              <option value="RAM">RAM</option>
+              <option value="ROM">ROM</option>
+              <option value="Motherboard">Motherboard</option>
+              <option value="Storage">Storage</option>
+            </select>
+            <textarea id="commentTextInput" class="text-input" maxlength="2000" style="margin-top:8px; min-height:76px;" placeholder="اكتب تعليقك أو استفسارك..."></textarea>
+            <button class="btn btn-primary" style="width:100%; margin-top:8px;" onclick="submitPortalComment()">إرسال للمراجعة</button>
+            <p id="commentStatusMsg" style="font-size:12px; margin-top:6px; color:#4ade80;"></p>
+          </div>
+          <div class="section-box">
+            <h3>التعليقات المعتمدة</h3>
+            <div id="approvedCommentsList" style="font-size:13px; color:#e2e8f0;">جاري التحميل...</div>
+          </div>
+        `;
+        if (window.loadApprovedComments) window.loadApprovedComments();
+      } else if (view === "profile") {
+        const currentName = localStorage.getItem("ar_student_name") || "";
+        modalTitle.textContent = "تسجيل اسم الطالب / الزائر";
+        modalBody.innerHTML = `
+          <p style="font-size:13px; color:#cbd5e1;">اكتب اسمك ليُحفظ محلياً في المتصفح مع سجل القطع التي استكشفتها:</p>
+          <input id="studentNameInput" class="text-input" type="text" value="${currentName}" placeholder="الاسم الثلاثي أو اسم الطالب" />
+          <button class="btn btn-primary" style="width:100%;" onclick="saveStudentName()">حفظ الاسم</button>
+        `;
+      }
+      modalOverlay.classList.add("open");
+    }
+
+    function saveStudentName() {
+      const val = (document.getElementById("studentNameInput").value || "").trim();
+      localStorage.setItem("ar_student_name", val);
+      refreshProfileUI();
+      closeModal();
+    }
+
+    function closeModal() {
+      modalOverlay.classList.remove("open");
+    }
+  </script>
+
+  <div id="seasonalEffect" aria-hidden="true"></div>
+
+  <!-- لوحة الإدارة والإعدادات المدمجة (مخفية افتراضياً — الكاميرا هي التي تفتح من الباركود!) -->
+  <div id="adminOverlay" aria-hidden="true">
+    <div class="adm-topbar">
+      <div class="adm-brand">
+        <h2 data-adm-i18n="title">لوحة الإدارة والإعدادات</h2>
+        <span data-adm-i18n="sub">تحكم كامل بالأقسام، لوحة الشرف، الشعار، الألوان، حجم الخط، واللغات</span>
+      </div>
+      <div class="adm-actions">
+        <div class="adm-actions" id="admGlobalFontControls" style="display:none;">
+          <button class="adm-btn adm-btn-outline" type="button" onclick="admAdjustFont(-1)">A-</button>
+          <button class="adm-btn adm-btn-outline" type="button" onclick="admAdjustFont(1)">A+</button>
+        </div>
+        <select class="adm-select" id="admLangSelect" style="width:auto;" onchange="admSetLang(this.value)">
+          <option value="ar">العربية</option>
+          <option value="en">English</option>
+          <option value="ku">کوردی</option>
+        </select>
+        <button class="adm-btn adm-btn-danger" id="admLogoutBtn" style="display:none;" onclick="admLogout()" data-adm-i18n="logout">خروج</button>
+        <button class="adm-btn adm-btn-primary" type="button" onclick="closeAdminPanel()" data-adm-i18n="backCamera">العودة للكاميرا</button>
+      </div>
+    </div>
+
+    <!-- شاشة تسجيل دخول المشرفين (تظهر فقط عند تفعيل خيار قفل الدخول في Firebase) -->
+    <div class="adm-auth-box" id="admAuthBox">
+      <h3 data-adm-i18n="loginTitle">دخول المشرفين</h3>
+      <p style="color:var(--adm-muted); font-size:13px; margin:6px 0 12px;" data-adm-i18n="loginHint">
+        سجّل الدخول بإيميل وكلمة مرور لحساب مشرف مخوّل.
+      </p>
+      <div class="adm-field">
+        <label data-adm-i18n="email">البريد الإلكتروني</label>
+        <input class="adm-input" type="email" id="admLoginEmail" placeholder="supervisor@university.edu" />
+      </div>
+      <div class="adm-field">
+        <label data-adm-i18n="password">كلمة المرور</label>
+        <input class="adm-input" type="password" id="admLoginPass" placeholder="••••••••" />
+      </div>
+      <button class="adm-btn adm-btn-primary" style="width:100%;" onclick="admLogin()" data-adm-i18n="signIn">دخول المشرف</button>
+      <p id="admAuthMessage" role="alert" style="color:#f87171; font-size:13px; margin-top:10px;"></p>
+    </div>
+
+    <div class="adm-container" id="admMain" style="display:none;">
+      <div class="adm-banner">
+        <span id="admStatusText">متصل بمشروع Firebase: ar-poster</span>
+        <span id="admUserBadge" style="font-weight:700;"></span>
+      </div>
+
+      <div class="adm-stats">
+        <div class="adm-stat"><div style="color:var(--adm-muted); font-size:12px;" data-adm-i18n="statPending">بانتظار المراجعة</div><div class="v" id="admStatPending">0</div></div>
+        <div class="adm-stat"><div style="color:var(--adm-muted); font-size:12px;" data-adm-i18n="statApproved">معتمدة ومنشورة</div><div class="v" id="admStatApproved">0</div></div>
+        <div class="adm-stat"><div style="color:var(--adm-muted); font-size:12px;" data-adm-i18n="statRejected">مرفوضة</div><div class="v" id="admStatRejected">0</div></div>
+        <div class="adm-stat"><div style="color:var(--adm-muted); font-size:12px;" data-adm-i18n="statSections">أقسام مضافة</div><div class="v" id="admStatSections">0</div></div>
+      </div>
+
+      <div class="adm-tabs">
+        <button class="adm-tab active" onclick="admSwitchTab('features', this)" data-adm-i18n="tabFeatures">الأقسام والأزرار</button>
+        <button class="adm-tab" onclick="admSwitchTab('honor', this)" data-adm-i18n="tabHonor">لوحة الشرف والتفاصيل</button>
+        <button class="adm-tab" onclick="admSwitchTab('theme', this)" data-adm-i18n="tabTheme">الألوان والخط والشعار</button>
+        <button class="adm-tab" onclick="admSwitchTab('appearance', this)">الفصول والمناسبات</button>
+        <button class="adm-tab" onclick="admSwitchTab('comments', this)" data-adm-i18n="tabComments">التعليقات</button>
+        <button class="adm-tab" onclick="admSwitchTab('admins', this)" data-adm-i18n="tabAdmins">المشرفون والقواعد</button>
+      </div>
+
+      <!-- 1) مفاتيح تشغيل وإطفاء الأقسام + إضافة أقسام مستقبلية -->
+      <section class="adm-panel active" id="adm-panel-features">
+        <h3 data-adm-i18n="featuresTitle">تشغيل وإطفاء أقسام الموقع (مفاتيح فورية)</h3>
+        <div class="adm-grid" id="admFeatureToggles"></div>
+        <button class="adm-btn adm-btn-primary" style="margin-top:12px;" onclick="admSaveFeatures()" data-adm-i18n="saveFeatures">حفظ حالة الأزرار والأقسام</button>
+
+        <hr style="border:none; border-top:1px solid var(--adm-border); margin:18px 0;" />
+        <h3 data-adm-i18n="customSecTitle">إضافة قسم جديد مستقبلاً</h3>
+        <div class="adm-grid">
+          <div class="adm-field">
+            <label data-adm-i18n="secTitleLbl">عنوان القسم الجديد</label>
+            <input class="adm-input" id="newSecTitle" placeholder="مثال: مختبر الشبكات الافتراضي" />
+          </div>
+          <div class="adm-field">
+            <label data-adm-i18n="secLinkLbl">رابط خارجي (اختياري)</label>
+            <input class="adm-input" id="newSecLink" dir="ltr" placeholder="https://..." />
+          </div>
+        </div>
+        <div class="adm-field">
+          <label data-adm-i18n="secBodyLbl">وصف أو محتوى القسم</label>
+          <textarea class="adm-textarea" id="newSecBody" placeholder="اكتب تفاصيل القسم الجديد..."></textarea>
+        </div>
+        <button class="adm-btn adm-btn-secondary" onclick="admAddCustomSection()" data-adm-i18n="addSectionBtn">+ إضافة القسم إلى القائمة</button>
+        <div id="admCustomSectionsList" style="margin-top:10px;"></div>
+      </section>
+
+      <section class="adm-panel" id="adm-panel-appearance">
+        <h3>الفصول والمناسبات والوضع الافتراضي</h3>
+        <p style="color:var(--adm-muted); font-size:13px;">فعّل الخيارات التي تظهر للزوار، ثم اختر الوضع الافتراضي. اختيار الزائر يُحفظ على جهازه فقط.</p>
+        <div class="adm-grid" id="admSeasonToggles"></div>
+        <div class="adm-field" style="margin-top:12px;">
+          <label for="admOccasions">المناسبات المتاحة (مناسبة واحدة في كل سطر)</label>
+          <textarea class="adm-textarea" id="admOccasions" placeholder="رأس السنة&#10;رمضان"></textarea>
+        </div>
+        <div class="adm-grid">
+          <div class="adm-field">
+            <label for="admDefaultChoice">الاختيار الافتراضي للزوار</label>
+            <select class="adm-select" id="admDefaultChoice"></select>
+          </div>
+          <div class="adm-field">
+            <label for="admDefaultMode">الوضع الافتراضي للموقع</label>
+            <select class="adm-select" id="admDefaultMode">
+              <option value="dark">ليلي</option>
+              <option value="light">نهاري</option>
+            </select>
+          </div>
+        </div>
+        <button class="adm-btn adm-btn-primary" onclick="admSaveAppearance()">حفظ إعدادات العرض</button>
+      </section>
+
+      <!-- 2) لوحة الشرف + تفاصيل القسم -->
+      <section class="adm-panel" id="adm-panel-honor">
+        <h3 data-adm-i18n="honorTitle">لوحة الشرف وتفاصيل القسم</h3>
+        <div class="adm-grid">
+          <div class="adm-field"><label>اسم القسم (عربي)</label><input class="adm-input" id="admDeptAr" /></div>
+          <div class="adm-field"><label>Department Name (English)</label><input class="adm-input" id="admDeptEn" dir="ltr" /></div>
+          <div class="adm-field"><label>ناوی بەش (کوردی)</label><input class="adm-input" id="admDeptKu" /></div>
+          <div class="adm-field"><label data-adm-i18n="supervisorLbl">المشرف العلمي</label><input class="adm-input" id="admSupervisor" placeholder="د. ..." /></div>
+        </div>
+        <div class="adm-field">
+          <label data-adm-i18n="teamLbl">لوحة الشرف / أعضاء الفريق المنفذ (سطر لكل اسم)</label>
+          <textarea class="adm-textarea" id="admTeam" placeholder="محمد سعدون&#10;..."></textarea>
+        </div>
+        <div class="adm-field">
+          <label data-adm-i18n="visionLbl">رؤية القسم ورسالته</label>
+          <textarea class="adm-textarea" id="admVision"></textarea>
+        </div>
+        <div class="adm-field">
+          <label data-adm-i18n="logoLbl">رابط شعار مخصص للتطبيق (اختياري — اتركه فارغاً لاستخدام الشعار المدمج)</label>
+          <input class="adm-input" id="admLogoUrl" dir="ltr" placeholder="https://.../logo.png" />
+        </div>
+        <button class="adm-btn adm-btn-primary" onclick="admSaveSettings()" data-adm-i18n="saveDetails">حفظ التفاصيل ولوحة الشرف</button>
+      </section>
+
+      <!-- 3) الألوان الحرة + حجم الخط + الشعار -->
+      <section class="adm-panel" id="adm-panel-theme">
+        <h3 data-adm-i18n="colorsTitle">الألوان الحرة (CSS Variables)</h3>
+        <div class="adm-actions" style="margin-bottom:10px;">
+          <button class="adm-btn adm-btn-outline" type="button" onclick="admApplyPreset('academic')">أكاديمي هادئ</button>
+          <button class="adm-btn adm-btn-outline" type="button" onclick="admApplyPreset('forest')">أخضر هندسي</button>
+          <button class="adm-btn adm-btn-outline" type="button" onclick="admApplyPreset('slate')">رمادي داكن</button>
+          <button class="adm-btn adm-btn-outline" type="button" onclick="admApplyPreset('warm')">دافئ كلاسيكي</button>
+        </div>
+        <div class="adm-grid">
+          <div class="adm-color-row"><input type="color" id="admColBg" value="#f4f5f7" oninput="admPreviewTheme()" /><span>لون الخلفية</span></div>
+          <div class="adm-color-row"><input type="color" id="admColSurface" value="#ffffff" oninput="admPreviewTheme()" /><span>لون البطاقات</span></div>
+          <div class="adm-color-row"><input type="color" id="admColPrimary" value="#1f4e5f" oninput="admPreviewTheme()" /><span>اللون الأساسي</span></div>
+          <div class="adm-color-row"><input type="color" id="admColSecondary" value="#c06c3b" oninput="admPreviewTheme()" /><span>اللون الثانوي</span></div>
+          <div class="adm-color-row"><input type="color" id="admColText" value="#1c2331" oninput="admPreviewTheme()" /><span>لون النصوص</span></div>
+        </div>
+
+        <hr style="border:none; border-top:1px solid var(--adm-border); margin:16px 0;" />
+        <h3 data-adm-i18n="fontTitle">التحكم بحجم الخط</h3>
+        <div class="adm-actions" style="margin-bottom:10px;">
+          <button class="adm-btn adm-btn-outline" type="button" onclick="admApplyFontPreset('small')">صغير</button>
+          <button class="adm-btn adm-btn-outline" type="button" onclick="admApplyFontPreset('normal')">قياسي</button>
+          <button class="adm-btn adm-btn-outline" type="button" onclick="admApplyFontPreset('large')">كبير</button>
+        </div>
+        <div class="adm-grid">
+          <div class="adm-font-card">
+            <div class="adm-font-head"><span>النص الأساسي</span><span class="adm-font-badge" id="admValBase">14px</span></div>
+            <input type="range" id="admFontBase" min="12" max="22" step="1" value="14" oninput="admPreviewTheme()" />
+          </div>
+          <div class="adm-font-card">
+            <div class="adm-font-head"><span>العناوين</span><span class="adm-font-badge" id="admValHeading">18px</span></div>
+            <input type="range" id="admFontHeading" min="14" max="30" step="1" value="18" oninput="admPreviewTheme()" />
+          </div>
+          <div class="adm-font-card">
+            <div class="adm-font-head"><span>الأزرار والحقول</span><span class="adm-font-badge" id="admValBtn">13px</span></div>
+            <input type="range" id="admFontBtn" min="11" max="20" step="1" value="13" oninput="admPreviewTheme()" />
+          </div>
+        </div>
+        <div class="adm-preview">
+          <h3 style="margin-bottom:4px;">معاينة مباشرة للألوان وحجم الخط</h3>
+          <p style="margin-bottom:8px;">هذا النص يعكس الشكل الحقيقي للخطوط والألوان داخل البوابة ولوحة الإدارة.</p>
+          <button class="adm-btn adm-btn-secondary" type="button">زر تجريبي</button>
+        </div>
+        <div class="adm-actions" style="margin-top:12px;">
+          <button class="adm-btn adm-btn-primary" onclick="admSaveTheme()" data-adm-i18n="saveTheme">حفظ الألوان وحجم الخط</button>
+          <button class="adm-btn adm-btn-outline" onclick="admResetTheme()" data-adm-i18n="resetTheme">إعادة الافتراضي</button>
+        </div>
+      </section>
+
+      <!-- 4) إدارة التعليقات -->
+      <section class="adm-panel" id="adm-panel-comments">
+        <h3 data-adm-i18n="commentsTitle">مراجعة تعليقات الطلاب والزوار</h3>
+        <div class="adm-actions" style="margin-bottom:10px;">
+          <button class="adm-btn adm-btn-outline" onclick="admSetCommentFilter('all')">الكل</button>
+          <button class="adm-btn adm-btn-outline" onclick="admSetCommentFilter('pending')">قيد الانتظار</button>
+          <button class="adm-btn adm-btn-outline" onclick="admSetCommentFilter('approved')">معتمدة</button>
+          <button class="adm-btn adm-btn-outline" onclick="admSetCommentFilter('rejected')">مرفوضة</button>
+        </div>
+        <div id="admCommentsList"></div>
+      </section>
+
+      <!-- 5) المشرفون وقواعد Firestore -->
+      <section class="adm-panel" id="adm-panel-admins">
+        <h3>المشرفون وقواعد أمان Firestore</h3>
+        <p style="color:var(--adm-muted); font-size:13px; margin-bottom:8px;">
+          المشرف الرئيسي ثابت ولا يمكن حذفه. تُدار الحسابات الإضافية من المجموعة <code>admins/{email}</code>.
+        </p>
+        <div class="adm-field">
+          <label>إضافة مشرف إضافي (يجب أن يكون لديه حساب Firebase Auth)</label>
+          <div class="adm-actions">
+            <input class="adm-input" id="admNewAdminEmail" type="email" placeholder="admin@example.com" />
+            <input class="adm-input" id="admNewAdminName" type="text" placeholder="اسم العرض (اختياري)" />
+            <button class="adm-btn adm-btn-secondary" onclick="admAddAdmin()">إضافة</button>
+          </div>
+        </div>
+        <div class="adm-field">
+          <label>المشرفون المسجلون</label>
+          <textarea class="adm-textarea" id="admEmailsPreview" readonly></textarea>
+          <div id="admAdminsList"></div>
+        </div>
+        <div class="adm-field">
+          <label>قواعد Firestore Security Rules</label>
+          <p>انشر محتوى الملف <code>firestore.rules</code> في Firebase Console أو عبر Firebase CLI. القواعد تمنح صلاحيات الإدارة من جهة الخادم.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="adm-toast" id="admToast"></div>
+
+  <script type="module">
+    const firebaseConfig = {
+      apiKey: "AIzaSyCkuQSm5-q6xjGuinhqTKTroEPVfIIIJRk",
+      authDomain: "ar-poster2026.firebaseapp.com",
+      projectId: "ar-poster2026",
+      storageBucket: "ar-poster2026.firebasestorage.app",
+      messagingSenderId: "73367045447",
+      appId: "1:73367045447:web:52b9894b1e97f368cbf862",
+      measurementId: "G-Z7HXNXHV1P"
+    };
+
+    const ROOT_ADMIN_EMAIL = "mohamadsaadon4@gmail.com";
+    const SEASONS = [
+      { id: "spring", label: "الربيع" },
+      { id: "summer", label: "الصيف" },
+      { id: "autumn", label: "الخريف" },
+      { id: "winter", label: "الشتاء" }
+    ];
+    const SEASON_LABELS = {
+      ar: { spring: "الربيع", summer: "الصيف", autumn: "الخريف", winter: "الشتاء" },
+      en: { spring: "Spring", summer: "Summer", autumn: "Autumn", winter: "Winter" },
+      ku: { spring: "بەهار", summer: "هاوین", autumn: "پاییز", winter: "زستان" }
+    };
+    const DEFAULT_APPEARANCE = {
+      seasons: { spring: true, summer: true, autumn: true, winter: true },
+      occasions: ["رأس السنة", "رمضان"],
+      defaultChoice: "season:spring",
+      defaultMode: "dark"
+    };
+
+    const DEFAULT_FEATURES = {
+      showScanner: true,
+      showChat: true,
+      showChallenges: true,
+      showHonor: true,
+      showVision: true,
+      showComments: true,
+      showInstall: true,
+      showProfile: true
+    };
+
+    const FEATURE_LABELS = {
+      showScanner: "ماسح القطع بالذكاء الاصطناعي (scanner.html)",
+      showChat: "المساعد الذكي (Chat)",
+      showChallenges: "التحديات والألغاز",
+      showHonor: "لوحة الشرف / الفريق والمشرف",
+      showVision: "رؤية القسم ورسالته",
+      showComments: "تعليقات الطلاب والزوار",
+      showInstall: "زر تنزيل التطبيق (PWA Install)",
+      showProfile: "تسجيل اسم الطالب / الزائر"
+    };
+
+    const ADM_I18N = {
+      ar: { dir: "rtl", title: "لوحة الإدارة والإعدادات", sub: "تحكم كامل بالأقسام، لوحة الشرف، الشعار، الألوان، حجم الخط، واللغات", backCamera: "العودة للكاميرا", logout: "خروج", loginTitle: "دخول المشرفين", loginHint: "سجّل الدخول بإيميل وكلمة مرور لحساب مشرف مخوّل.", email: "البريد الإلكتروني", password: "كلمة المرور", signIn: "دخول المشرف", statPending: "بانتظار المراجعة", statApproved: "معتمدة ومنشورة", statRejected: "مرفوضة", statSections: "أقسام مضافة", tabFeatures: "الأقسام والأزرار", tabHonor: "لوحة الشرف والتفاصيل", tabTheme: "الألوان والخط والشعار", tabComments: "التعليقات", tabAdmins: "المشرفون والقواعد" },
+      en: { dir: "ltr", title: "Admin & Settings Panel", sub: "Control sections, honor roll, logo, colors, font size, and languages", backCamera: "Back to Camera", logout: "Sign Out", loginTitle: "Admin Sign In", loginHint: "Sign in with an authorized admin account.", email: "Email", password: "Password", signIn: "Sign In", statPending: "Pending", statApproved: "Approved", statRejected: "Rejected", statSections: "Custom Sections", tabFeatures: "Sections & Toggles", tabHonor: "Honor Roll & Info", tabTheme: "Colors & Font", tabComments: "Comments", tabAdmins: "Admins & Rules" },
+      ku: { dir: "rtl", title: "پانێڵی بەڕێوەبەر و ڕێکخستن", sub: "کۆنترۆڵی بەشەکان، لیستی شانازی، لۆگۆ، ڕەنگ، قەبارەی فۆنت و زمانەکان", backCamera: "گەڕانەوە بۆ کامێرا", logout: "چوونەدەرەوە", loginTitle: "چوونەژوورەوەی بەڕێوەبەر", loginHint: "بە هەژماری ڕێپێدراوی بەڕێوەبەر بچۆ ژوورەوە.", email: "ئیمەیڵ", password: "وشەی نهێنی", signIn: "چوونەژوورەوە", statPending: "چاوەڕێ", statApproved: "پەسەندکراو", statRejected: "ڕەتکراوە", statSections: "بەشە زیادکراوەکان", tabFeatures: "بەش و دوگمەکان", tabHonor: "لیستی شانازی و زانیاری", tabTheme: "ڕەنگ و فۆنت", tabComments: "بۆچوونەکان", tabAdmins: "بەڕێوەبەر و یاساکان" }
+    };
+
+    const THEME_PRESETS = {
+      academic: { bg: "#f4f5f7", surface: "#ffffff", primary: "#1f4e5f", secondary: "#c06c3b", text: "#1c2331" },
+      forest:   { bg: "#f2f6f3", surface: "#ffffff", primary: "#1e5631", secondary: "#a47e3b", text: "#1a261f" },
+      slate:    { bg: "#141820", surface: "#1e2430", primary: "#2c6e91", secondary: "#d4843e", text: "#edf0f5" },
+      warm:     { bg: "#f8f4ee", surface: "#fffdf9", primary: "#6b3e26", secondary: "#2a6f68", text: "#261c15" }
+    };
+
+    const FONT_PRESETS = {
+      small:  { fontBase: 12, fontHeading: 15, fontBtn: 12 },
+      normal: { fontBase: 14, fontHeading: 18, fontBtn: 13 },
+      large:  { fontBase: 18, fontHeading: 24, fontBtn: 16 }
+    };
+
+    let deferredInstallPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    window.triggerInstallApp = async function() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+      } else {
+        alert("لتنزيل التطبيق على الهاتف: اضغط قائمة المتصفح (⋮) ثم اختر «إضافة إلى الشاشة الرئيسية / Install App».");
+      }
+    };
+
+    window.escapePortalHtml = function(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    };
+
+    function readLocalJson(key, fallback) {
+      try {
+        const value = localStorage.getItem(key);
+        return value ? JSON.parse(value) : fallback;
+      } catch (error) {
+        console.warn("Ignoring invalid local setting:", key, error);
+        localStorage.removeItem(key);
+        return fallback;
+      }
+    }
+
+    let currentLang = localStorage.getItem("portal_lang") || "ar";
+    let features = { ...DEFAULT_FEATURES, ...readLocalJson("portal_features", {}) };
+    let customSections = readLocalJson("portal_custom_sections", []);
+    let comments = [];
+    let appearance = { ...DEFAULT_APPEARANCE, ...(readLocalJson("portal_appearance", null) || {}) };
+    appearance.seasons = { ...DEFAULT_APPEARANCE.seasons, ...(appearance.seasons || {}) };
+    appearance.occasions = Array.isArray(appearance.occasions) ? appearance.occasions : DEFAULT_APPEARANCE.occasions.slice();
+    let adminEmails = [ROOT_ADMIN_EMAIL];
+    let admins = [{ email: ROOT_ADMIN_EMAIL, displayName: "المشرف الرئيسي" }];
+    let visitorChoice = localStorage.getItem("portal_choice") || "";
+    let visitorFontScale = Math.min(1.5, Math.max(0.8, Number(localStorage.getItem("portal_font_scale")) || 1));
+    let commentFilter = "all";
+    let db = null, auth = null, fs = null, authMod = null;
+    let adminRoleUnsubscribe = null;
+    let isAuthedAdmin = false;
+    window.__portalSettings = readLocalJson("portal_settings", {}) || {};
+    window.__portalAppearance = appearance;
+
+    function toast(msg) {
+      const el = document.getElementById("admToast");
+      if (!el) return;
+      el.textContent = msg;
+      el.style.display = "block";
+      setTimeout(() => (el.style.display = "none"), 2600);
+    }
+
+    function requireAdmin() {
+      if (isAuthedAdmin) return true;
+      toast("هذه العملية متاحة للمشرفين المسجلين فقط.");
+      return false;
+    }
+
+    function reportAdminError(error) {
+      const message = error && error.message ? error.message : String(error || "خطأ غير معروف");
+      toast("تعذر حفظ التغييرات: " + message);
+    }
+
+    async function saveSettingsDocument(id, data) {
+      if (!requireAdmin()) throw new Error("يجب تسجيل الدخول كمشرف.");
+      if (!db || !fs) throw new Error("الاتصال بـ Firebase غير متاح.");
+      await fs.setDoc(fs.doc(db, "site_settings", id), data, { merge: true });
+    }
+
+    function allEnabledChoices(config) {
+      const choices = SEASONS
+        .filter(item => config.seasons[item.id] !== false)
+        .map(item => ({ value: "season:" + item.id, label: (SEASON_LABELS[currentLang] || SEASON_LABELS.ar)[item.id] }));
+      (config.occasions || []).forEach(label => {
+        const name = String(label || "").trim();
+        if (name) choices.push({ value: "event:" + name, label: name });
+      });
+      return choices;
+    }
+
+    function applyThemeData(t) {
+      if (!t) return;
+      const root = document.documentElement.style;
+      if (t.bg) { root.setProperty("--adm-bg", t.bg); root.setProperty("--portal-bg", t.bg); const el = document.getElementById("admColBg"); if (el) el.value = t.bg; }
+      if (t.surface) { root.setProperty("--adm-surface", t.surface); root.setProperty("--portal-surface", t.surface); const el = document.getElementById("admColSurface"); if (el) el.value = t.surface; }
+      if (t.primary) { root.setProperty("--adm-primary", t.primary); root.setProperty("--portal-primary", t.primary); const el = document.getElementById("admColPrimary"); if (el) el.value = t.primary; }
+      if (t.secondary) { root.setProperty("--adm-secondary", t.secondary); root.setProperty("--portal-secondary", t.secondary); const el = document.getElementById("admColSecondary"); if (el) el.value = t.secondary; }
+      if (t.text) { root.setProperty("--adm-text", t.text); root.setProperty("--portal-text", t.text); const el = document.getElementById("admColText"); if (el) el.value = t.text; }
+
+      const base = Math.min(22, Math.max(12, Number(t.fontBase) || 14));
+      const heading = Math.min(30, Math.max(14, Number(t.fontHeading) || 18));
+      const btn = Math.min(20, Math.max(11, Number(t.fontBtn) || 13));
+      root.setProperty("--font-size-base", (base * visitorFontScale) + "px");
+      root.setProperty("--font-size-heading", (heading * visitorFontScale) + "px");
+      root.setProperty("--font-size-btn", (btn * visitorFontScale) + "px");
+      const fb = document.getElementById("admFontBase"); if (fb) fb.value = base;
+      const fh = document.getElementById("admFontHeading"); if (fh) fh.value = heading;
+      const fbt = document.getElementById("admFontBtn"); if (fbt) fbt.value = btn;
+      const vb = document.getElementById("admValBase"); if (vb) vb.textContent = base + "px";
+      const vh = document.getElementById("admValHeading"); if (vh) vh.textContent = heading + "px";
+      const vbt = document.getElementById("admValBtn"); if (vbt) vbt.textContent = btn + "px";
+      if (typeof appearance !== "undefined") applyVisitorAppearance();
+    }
+
+    function applySettingsToPortal() {
+      const s = window.__portalSettings || {};
+      const deptTitle = currentLang === "en" ? (s.deptNameEn || "Network & Software Engineering") : currentLang === "ku" ? (s.deptNameKu || "بەشی ئەندازیاری تۆڕ و نەرمەکاڵا") : (s.deptNameAr || "هندسة الشبكات وبرمجيات الحاسوب");
+      const titleEl = document.getElementById("headerDeptTitle");
+      if (titleEl) titleEl.textContent = deptTitle;
+      const logoBox = document.getElementById("headerLogoBox");
+      if (logoBox && s.logoUrl) {
+        logoBox.innerHTML = `<img src="${window.escapePortalHtml(s.logoUrl)}" alt="logo" style="width:100%;height:100%;object-fit:cover;" />`;
+      }
+      const dAr = document.getElementById("admDeptAr"); if (dAr) dAr.value = s.deptNameAr || "قسم هندسة الشبكات وبرمجيات الحاسوب";
+      const dEn = document.getElementById("admDeptEn"); if (dEn) dEn.value = s.deptNameEn || "Network & Software Engineering Dept.";
+      const dKu = document.getElementById("admDeptKu"); if (dKu) dKu.value = s.deptNameKu || "بەشی ئەندازیاری تۆڕ و نەرمەکاڵای کۆمپیوتەر";
+      const sup = document.getElementById("admSupervisor"); if (sup) sup.value = s.supervisor || "";
+      const tm = document.getElementById("admTeam"); if (tm) tm.value = s.team || "";
+      const vis = document.getElementById("admVision"); if (vis) vis.value = s.vision || "نهدف إلى جعل تعلم هندسة الحاسوب والشبكات تجربة تفاعلية حية تربط الجانب النظري بالتطبيق العملي والتقنيات الحديثة.";
+      const lg = document.getElementById("admLogoUrl"); if (lg) lg.value = s.logoUrl || "";
+    }
+
+    function renderAppearanceControls() {
+      const toggles = document.getElementById("admSeasonToggles");
+      if (toggles) {
+        toggles.innerHTML = SEASONS.map(item => `
+          <label class="adm-toggle-row">
+            <span style="font-weight:700;">${item.label}</span>
+            <span class="adm-switch">
+            <input type="checkbox" id="season_${item.id}" ${appearance.seasons[item.id] !== false ? "checked" : ""} onchange="admRefreshDefaultChoices()" />
+              <span class="adm-slider"></span>
+            </span>
+          </label>
+        `).join("");
+      }
+      const occasions = document.getElementById("admOccasions");
+      if (occasions) {
+        occasions.value = appearance.occasions.join("\n");
+        occasions.oninput = () => window.admRefreshDefaultChoices();
+      }
+      const defaultSelect = document.getElementById("admDefaultChoice");
+      if (defaultSelect) {
+        const choices = allEnabledChoices(appearance);
+        defaultSelect.innerHTML = choices.map(item => `<option value="${window.escapePortalHtml(item.value)}">${window.escapePortalHtml(item.label)}</option>`).join("");
+        if (choices.some(item => item.value === appearance.defaultChoice)) defaultSelect.value = appearance.defaultChoice;
+        else if (choices.length) defaultSelect.value = choices[0].value;
+      }
+      const mode = document.getElementById("admDefaultMode");
+      if (mode) mode.value = appearance.defaultMode === "light" ? "light" : "dark";
+    }
+
+    function applyVisitorAppearance() {
+      const choices = allEnabledChoices(appearance);
+      const defaultChoice = choices.some(item => item.value === appearance.defaultChoice)
+        ? appearance.defaultChoice
+        : (choices[0] ? choices[0].value : "");
+      const selectedChoice = choices.some(item => item.value === visitorChoice) ? visitorChoice : defaultChoice;
+      visitorChoice = selectedChoice;
+      const select = document.getElementById("visitorSeasonSelect");
+      if (select) {
+        select.innerHTML = choices.map(item => `<option value="${window.escapePortalHtml(item.value)}">${window.escapePortalHtml(item.label)}</option>`).join("");
+        select.disabled = choices.length === 0;
+        select.value = selectedChoice;
+      }
+      document.body.classList.toggle("portal-winter", selectedChoice === "season:winter");
+      document.body.classList.toggle("portal-light", appearance.defaultMode === "light");
+      const rootStyle = document.documentElement.style;
+      rootStyle.setProperty("--portal-bg", appearance.defaultMode === "light" ? "var(--adm-bg)" : "#0b0f19");
+      rootStyle.setProperty("--portal-text", appearance.defaultMode === "light" ? "var(--adm-text)" : "#f8fafc");
+      window.__portalAppearance = appearance;
+      if (selectedChoice) localStorage.setItem("portal_choice", selectedChoice);
+      else localStorage.removeItem("portal_choice");
+    }
+
+    function applyFeaturesToPortal() {
+      document.querySelectorAll("[data-feature]").forEach((el) => {
+        const key = el.getAttribute("data-feature");
+        el.style.display = features[key] === false ? "none" : "";
+      });
+      const navBox = document.getElementById("customSectionsNav");
+      if (navBox) {
+        navBox.innerHTML = customSections.filter(s => s.enabled !== false).map(s => `
+          <button class="nav-btn" onclick="closeDrawer(); openCustomSectionModal('${s.id}')">
+            <span>${window.escapePortalHtml(s.title)}</span>
+            <span class="nav-badge">جديد</span>
+          </button>
+        `).join("");
+      }
+
+      window.admRefreshDefaultChoices = function() {
+        if (!requireAdmin()) return;
+        const currentValue = document.getElementById("admDefaultChoice").value;
+        const config = {
+          seasons: {},
+          occasions: document.getElementById("admOccasions").value.split(/\r?\n/).map(value => value.trim()).filter(Boolean)
+        };
+        SEASONS.forEach(item => {
+          config.seasons[item.id] = document.getElementById("season_" + item.id).checked;
+        });
+        const choices = allEnabledChoices(config);
+        const select = document.getElementById("admDefaultChoice");
+        select.innerHTML = choices.map(item => `<option value="${window.escapePortalHtml(item.value)}">${window.escapePortalHtml(item.label)}</option>`).join("");
+        if (choices.some(item => item.value === currentValue)) select.value = currentValue;
+        else if (choices.length) select.value = choices[0].value;
+      };
+      const statSec = document.getElementById("admStatSections");
+      if (statSec) statSec.textContent = customSections.length;
+    }
+
+    window.openCustomSectionModal = function(id) {
+      const sec = customSections.find(s => s.id === id);
+      if (!sec) return;
+      modalTitle.textContent = sec.title;
+      modalBody.innerHTML = `
+        <div class="section-box">
+          <p>${window.escapePortalHtml(sec.body || "")}</p>
+          ${sec.link ? `<a class="btn btn-primary" style="display:inline-block; margin-top:10px; text-decoration:none;" href="${window.escapePortalHtml(sec.link)}" target="_blank" rel="noopener">فتح الرابط</a>` : ""}
+        </div>
+      `;
+      modalOverlay.classList.add("open");
+    };
+
+    function renderFeatureToggles() {
+      const box = document.getElementById("admFeatureToggles");
+      if (!box) return;
+      box.innerHTML = Object.keys(DEFAULT_FEATURES).map(key => `
+        <div class="adm-toggle-row">
+          <span style="font-weight:700;">${FEATURE_LABELS[key]}</span>
+          <label class="adm-switch">
+            <input type="checkbox" id="ft_${key}" ${features[key] !== false ? "checked" : ""} onchange="featuresToggleLocal('${key}', this.checked)" />
+            <span class="adm-slider"></span>
+          </label>
+        </div>
+      `).join("");
+    }
+
+    function renderCustomSectionsAdmin() {
+      const box = document.getElementById("admCustomSectionsList");
+      if (!box) return;
+      if (!customSections.length) {
+        box.innerHTML = `<p style="color:var(--adm-muted); font-size:13px;">لا توجد أقسام مضافة بعد. يمكنك إضافة أي قسم جديد بالأعلى.</p>`;
+        return;
+      }
+      box.innerHTML = customSections.map(s => `
+        <div class="adm-sec-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <strong>${window.escapePortalHtml(s.title)}</strong>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <label class="adm-switch">
+                <input type="checkbox" ${s.enabled !== false ? "checked" : ""} onchange="admToggleCustomSection('${s.id}', this.checked)" />
+                <span class="adm-slider"></span>
+              </label>
+              <button class="adm-btn adm-btn-outline" type="button" onclick="admEditCustomSection('${s.id}')">تعديل</button>
+              <button class="adm-btn adm-btn-danger" type="button" onclick="admDeleteCustomSection('${s.id}')">حذف</button>
+            </div>
+          </div>
+          <small style="color:var(--adm-muted);">${window.escapePortalHtml(s.body || "")}</small>
+        </div>
+      `).join("");
+    }
+
+    function renderAdmComments() {
+      if (!isAuthedAdmin) return;
+      const p = document.getElementById("admStatPending");
+      const a = document.getElementById("admStatApproved");
+      const r = document.getElementById("admStatRejected");
+      if (p) p.textContent = comments.filter(c => c.status === "pending").length;
+      if (a) a.textContent = comments.filter(c => c.status === "approved").length;
+      if (r) r.textContent = comments.filter(c => c.status === "rejected").length;
+      const list = document.getElementById("admCommentsList");
+      if (!list) return;
+      const filtered = commentFilter === "all" ? comments : comments.filter(c => c.status === commentFilter);
+      if (!filtered.length) {
+        list.innerHTML = `<p style="color:var(--adm-muted); font-size:13px;">لا توجد تعليقات في هذا التصنيف.</p>`;
+        return;
+      }
+      list.innerHTML = filtered.map(c => `
+        <div class="adm-comment-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <strong>${window.escapePortalHtml(c.studentName || "زائر")} <small style="color:var(--adm-muted);">(${window.escapePortalHtml(c.component || "General")})</small></strong>
+            <span class="adm-badge ${c.status}">${c.status}</span>
+          </div>
+          <p>${window.escapePortalHtml(c.text)}</p>
+          <div class="adm-actions">
+            <button class="adm-btn adm-btn-ok" onclick="admUpdateComment('${c.id}', 'approved')">موافقة</button>
+            <button class="adm-btn adm-btn-outline" onclick="admUpdateComment('${c.id}', 'rejected')">رفض</button>
+            <button class="adm-btn adm-btn-danger" onclick="admDeleteComment('${c.id}')">حذف</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // === Public Admin Panel Open/Close (never blocks camera on load!) ===
+    window.openAdminPanel = function() {
+      const ov = document.getElementById("adminOverlay");
+      ov.classList.add("open");
+      ov.setAttribute("aria-hidden", "false");
+      document.getElementById("admAuthBox").style.display = isAuthedAdmin ? "none" : "block";
+      document.getElementById("admMain").style.display = isAuthedAdmin ? "flex" : "none";
+      document.getElementById("admGlobalFontControls").style.display = isAuthedAdmin ? "flex" : "none";
+      if (!isAuthedAdmin) {
+        return;
+      }
+      renderFeatureToggles();
+      renderCustomSectionsAdmin();
+      renderAdmComments();
+      renderAppearanceControls();
+      applySettingsToPortal();
+      renderAdminsList();
+    };
+
+    window.closeAdminPanel = function() {
+      const ov = document.getElementById("adminOverlay");
+      ov.classList.remove("open");
+      ov.setAttribute("aria-hidden", "true");
+    };
+
+    window.admSwitchTab = function(name, btn) {
+      document.querySelectorAll(".adm-tab").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".adm-panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("adm-panel-" + name).classList.add("active");
+    };
+
+    window.admSetLang = function(lang) {
+      currentLang = ADM_I18N[lang] ? lang : "ar";
+      localStorage.setItem("portal_lang", currentLang);
+      const d = ADM_I18N[currentLang];
+      document.getElementById("adminOverlay").dir = d.dir;
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = d.dir;
+      document.getElementById("admLangSelect").value = currentLang;
+      const visitorLang = document.getElementById("visitorLangSelect");
+      if (visitorLang) visitorLang.value = currentLang;
+      document.querySelectorAll("[data-adm-i18n]").forEach(el => {
+        const k = el.getAttribute("data-adm-i18n");
+        if (d[k]) el.textContent = d[k];
+      });
+      const portalStrings = PORTAL_I18N[currentLang] || PORTAL_I18N.ar;
+      document.querySelectorAll("[data-i18n-portal]").forEach(el => {
+        const key = el.getAttribute("data-i18n-portal");
+        if (portalStrings[key]) el.textContent = portalStrings[key];
+      });
+      applyVisitorAppearance();
+      applySettingsToPortal();
+    };
+
+    window.portalSetLanguage = function(lang) {
+      window.admSetLang(lang);
+    };
+
+    window.portalAdjustFont = function(delta) {
+      visitorFontScale = Math.min(1.5, Math.max(0.8, visitorFontScale + (delta > 0 ? 0.1 : -0.1)));
+      localStorage.setItem("portal_font_scale", String(visitorFontScale));
+      const cachedTheme = readLocalJson("portal_theme", null) || { ...THEME_PRESETS.academic, ...FONT_PRESETS.normal };
+      applyThemeData(cachedTheme);
+    };
+
+    window.portalChooseSeason = function(choice) {
+      const choices = allEnabledChoices(appearance);
+      if (!choices.some(item => item.value === choice)) {
+        applyVisitorAppearance();
+        return;
+      }
+      visitorChoice = choice;
+      applyVisitorAppearance();
+    };
+
+    window.featuresToggleLocal = function(key, val) {
+      if (!requireAdmin()) return;
+      features[key] = val;
+      applyFeaturesToPortal();
+    };
+
+    window.admSaveFeatures = async function() {
+      if (!requireAdmin()) return;
+      try {
+        await saveSettingsDocument("features", { features, customSections });
+        localStorage.setItem("portal_features", JSON.stringify(features));
+        localStorage.setItem("portal_custom_sections", JSON.stringify(customSections));
+        toast("تم حفظ حالة الأزرار والأقسام ✓");
+      } catch (error) {
+        reportAdminError(error);
+      }
+    };
+
+    window.admAddCustomSection = async function() {
+      if (!requireAdmin()) return;
+      const title = (document.getElementById("newSecTitle").value || "").trim();
+      const body = (document.getElementById("newSecBody").value || "").trim();
+      const link = (document.getElementById("newSecLink").value || "").trim();
+      if (!title) { toast("اكتب عنوان القسم الجديد أولاً"); return; }
+      if (link && !/^https?:\/\//i.test(link)) { toast("يجب أن يبدأ الرابط بـ http:// أو https://"); return; }
+      customSections.push({ id: "sec_" + Date.now(), title, body, link, enabled: true });
+      document.getElementById("newSecTitle").value = "";
+      document.getElementById("newSecBody").value = "";
+      document.getElementById("newSecLink").value = "";
+      applyFeaturesToPortal();
+      renderCustomSectionsAdmin();
+      await window.admSaveFeatures();
+    };
+
+    window.admToggleCustomSection = async function(id, val) {
+      if (!requireAdmin()) return;
+      customSections = customSections.map(s => s.id === id ? { ...s, enabled: val } : s);
+      applyFeaturesToPortal();
+      await window.admSaveFeatures();
+    };
+
+    window.admDeleteCustomSection = async function(id) {
+      if (!requireAdmin()) return;
+      customSections = customSections.filter(s => s.id !== id);
+      applyFeaturesToPortal();
+      renderCustomSectionsAdmin();
+      await window.admSaveFeatures();
+    };
+
+    window.admEditCustomSection = async function(id) {
+      if (!requireAdmin()) return;
+      const section = customSections.find(item => item.id === id);
+      if (!section) return;
+      const title = prompt("عنوان القسم:", section.title);
+      if (title === null) return;
+      const body = prompt("وصف القسم:", section.body || "");
+      if (body === null) return;
+      const link = prompt("الرابط (اختياري):", section.link || "");
+      if (link === null) return;
+      const normalizedLink = link.trim();
+      if (normalizedLink && !/^https?:\/\//i.test(normalizedLink)) {
+        toast("يجب أن يبدأ الرابط بـ http:// أو https://");
+        return;
+      }
+      customSections = customSections.map(item => item.id === id
+        ? { ...item, title: title.trim(), body: body.trim(), link: normalizedLink }
+        : item);
+      applyFeaturesToPortal();
+      renderCustomSectionsAdmin();
+      await window.admSaveFeatures();
+    };
+
+    window.admSaveSettings = async function() {
+      if (!requireAdmin()) return;
+      const data = {
+        deptNameAr: document.getElementById("admDeptAr").value,
+        deptNameEn: document.getElementById("admDeptEn").value,
+        deptNameKu: document.getElementById("admDeptKu").value,
+        supervisor: document.getElementById("admSupervisor").value,
+        team: document.getElementById("admTeam").value,
+        vision: document.getElementById("admVision").value,
+        logoUrl: document.getElementById("admLogoUrl").value.trim()
+      };
+      try {
+        await saveSettingsDocument("main", data);
+        window.__portalSettings = data;
+        localStorage.setItem("portal_settings", JSON.stringify(data));
+        applySettingsToPortal();
+        toast("تم حفظ التفاصيل ولوحة الشرف ✓");
+      } catch (error) {
+        reportAdminError(error);
+      }
+    };
+
+    window.admPreviewTheme = function() {
+      if (!requireAdmin()) return;
+      applyThemeData({
+        bg: document.getElementById("admColBg").value,
+        surface: document.getElementById("admColSurface").value,
+        primary: document.getElementById("admColPrimary").value,
+        secondary: document.getElementById("admColSecondary").value,
+        text: document.getElementById("admColText").value,
+        fontBase: Number(document.getElementById("admFontBase").value),
+        fontHeading: Number(document.getElementById("admFontHeading").value),
+        fontBtn: Number(document.getElementById("admFontBtn").value)
+      });
+    };
+
+    window.admApplyPreset = function(name) {
+      if (!requireAdmin()) return;
+      if (!THEME_PRESETS[name]) return;
+      applyThemeData(THEME_PRESETS[name]);
+    };
+
+    window.admApplyFontPreset = function(name) {
+      if (!requireAdmin()) return;
+      if (!FONT_PRESETS[name]) return;
+      applyThemeData(FONT_PRESETS[name]);
+    };
+
+    window.admAdjustFont = function(delta) {
+      if (!requireAdmin()) return;
+      const base = Math.min(22, Math.max(12, Number(document.getElementById("admFontBase").value) + delta));
+      applyThemeData({ fontBase: base, fontHeading: Math.min(30, base + 4), fontBtn: Math.min(20, Math.max(11, base - 1)) });
+    };
+
+    window.admResetTheme = function() {
+      if (!requireAdmin()) return;
+      applyThemeData({ ...THEME_PRESETS.academic, ...FONT_PRESETS.normal });
+    };
+
+    window.admSaveTheme = async function() {
+      if (!requireAdmin()) return;
+      const theme = {
+        bg: document.getElementById("admColBg").value,
+        surface: document.getElementById("admColSurface").value,
+        primary: document.getElementById("admColPrimary").value,
+        secondary: document.getElementById("admColSecondary").value,
+        text: document.getElementById("admColText").value,
+        fontBase: Number(document.getElementById("admFontBase").value),
+        fontHeading: Number(document.getElementById("admFontHeading").value),
+        fontBtn: Number(document.getElementById("admFontBtn").value)
+      };
+      try {
+        await saveSettingsDocument("theme", theme);
+        localStorage.setItem("portal_theme", JSON.stringify(theme));
+        applyThemeData(theme);
+        toast("تم حفظ الألوان وحجم الخط ✓");
+      } catch (error) {
+        reportAdminError(error);
+      }
+    };
+
+    window.admSaveAppearance = async function() {
+      if (!requireAdmin()) return;
+      const seasons = {};
+      SEASONS.forEach(item => {
+        seasons[item.id] = document.getElementById("season_" + item.id).checked;
+      });
+      const occasions = Array.from(new Set(
+        document.getElementById("admOccasions").value.split(/\r?\n/).map(value => value.trim()).filter(Boolean)
+      )).slice(0, 20);
+      const nextAppearance = {
+        seasons,
+        occasions,
+        defaultChoice: document.getElementById("admDefaultChoice").value,
+        defaultMode: document.getElementById("admDefaultMode").value === "light" ? "light" : "dark"
+      };
+      const choices = allEnabledChoices(nextAppearance);
+      if (choices.length && !choices.some(item => item.value === nextAppearance.defaultChoice)) {
+        toast("اختر قيمة افتراضية من الخيارات المفعّلة.");
+        return;
+      }
+      if (!choices.length) nextAppearance.defaultChoice = "";
+      try {
+        await saveSettingsDocument("appearance", nextAppearance);
+        appearance = nextAppearance;
+        window.__portalAppearance = appearance;
+        localStorage.setItem("portal_appearance", JSON.stringify(appearance));
+        applyVisitorAppearance();
+        renderAppearanceControls();
+        toast("تم حفظ الفصول والمناسبات والوضع الافتراضي ✓");
+      } catch (error) {
+        reportAdminError(error);
+      }
+    };
+
+    window.admSetCommentFilter = function(f) {
+      if (!requireAdmin()) return;
+      commentFilter = f;
+      renderAdmComments();
+    };
+
+    window.admUpdateComment = async function(id, status) {
+      if (!requireAdmin()) return;
+      if (!["approved", "rejected"].includes(status)) return;
+      try {
+        if (!db || !fs) throw new Error("الاتصال بـ Firebase غير متاح.");
+        await fs.updateDoc(fs.doc(db, "comments", id), { status });
+        comments = comments.map(c => c.id === id ? { ...c, status } : c);
+        renderAdmComments();
+        toast("تم تحديث حالة التعليق ✓");
+      } catch (error) {
+        reportAdminError(error);
+      }
+    };
+
+    window.admDeleteComment = async function(id) {
+      if (!requireAdmin()) return;
+      try {
+        if (!db || !fs) throw new Error("الاتصال بـ Firebase غير متاح.");
+        await fs.deleteDoc(fs.doc(db, "comments", id));
+        comments = comments.filter(c => c.id !== id);
+        renderAdmComments();
+        toast("تم حذف التعليق");
+      } catch (error) {
+        reportAdminError(error);
+      }
+    };
+
+    async function loadAdminComments() {
+      if (!requireAdmin() || !db || !fs) return;
+      const snap = await fs.getDocs(fs.collection(db, "comments"));
+      comments = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderAdmComments();
+    }
+
+    async function loadAdmins() {
+      if (!requireAdmin() || !db || !fs) return;
+      const snap = await fs.getDocs(fs.collection(db, "admins"));
+      admins = [
+        { email: ROOT_ADMIN_EMAIL, displayName: "المشرف الرئيسي" },
+        ...snap.docs
+          .map(doc => ({ email: doc.id.toLowerCase(), displayName: String(doc.data().displayName || "") }))
+          .filter(admin => admin.email !== ROOT_ADMIN_EMAIL)
+      ];
+      adminEmails = admins.map(admin => admin.email);
+      renderAdminsList();
+    }
+
+    function renderAdminsList() {
+      const preview = document.getElementById("admEmailsPreview");
+      if (preview) preview.value = adminEmails.join("\n");
+      const list = document.getElementById("admAdminsList");
+      if (!list) return;
+      list.innerHTML = admins.map((admin, index) => `
+        <div class="adm-sec-card" style="flex-direction:row; justify-content:space-between; align-items:center;">
+          <div style="flex:1; min-width:0;">
+            ${admin.email === ROOT_ADMIN_EMAIL
+              ? `<strong>المشرف الرئيسي</strong><br><span>${window.escapePortalHtml(admin.email)}</span>`
+              : `<input class="adm-input" id="admAdminName${index}" value="${window.escapePortalHtml(admin.displayName)}" placeholder="اسم العرض" aria-label="اسم المشرف"><small style="display:block;direction:ltr;">${window.escapePortalHtml(admin.email)}</small>`}
+          </div>
+          ${admin.email === ROOT_ADMIN_EMAIL ? "" : `
+            <button class="adm-btn adm-btn-outline" type="button" onclick="admSaveAdminName('${window.escapePortalHtml(admin.email)}', ${index})">حفظ الاسم</button>
+            <button class="adm-btn adm-btn-danger" type="button" onclick="admDeleteAdmin('${window.escapePortalHtml(admin.email)}')">حذف</button>
+          `}
+        </div>
+      `).join("");
+    }
+
+    window.admAddAdmin = async function() {
+      if (!requireAdmin()) return;
+      const email = document.getElementById("admNewAdminEmail").value.trim().toLowerCase();
+      const displayName = document.getElementById("admNewAdminName").value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        toast("أدخل بريداً إلكترونياً صحيحاً.");
+        return;
+      }
+      if (email === ROOT_ADMIN_EMAIL || adminEmails.includes(email)) {
+        toast("هذا البريد مسجل بالفعل كمشرف.");
+        return;
+      }
+      try {
+        if (!db || !fs) throw new Error("الاتصال بـ Firebase غير متاح.");
+        await fs.setDoc(fs.doc(db, "admins", email), {
+          email,
+          displayName,
+          addedBy: auth.currentUser ? auth.currentUser.email : ROOT_ADMIN_EMAIL,
+          addedAt: fs.serverTimestamp()
+        });
+        document.getElementById("admNewAdminEmail").value = "";
+        document.getElementById("admNewAdminName").value = "";
+        await loadAdmins();
+        toast("تمت إضافة المشرف ✓");
+      } catch (error) {
+        reportAdminError(error);
+      }
+    };
+
+    window.admSaveAdminName = async function(email, index) {
+      if (!requireAdmin()) return;
+      try {
+        if (!db || !fs) throw new Error("الاتصال بـ Firebase غير متاح.");
+        await fs.updateDoc(fs.doc(db, "admins", email.toLowerCase()), {
+          displayName: document.getElementById("admAdminName" + index).value.trim()
+        });
+        await loadAdmins();
+        toast("تم تحديث اسم المشرف ✓");
+      } catch (error) {
+        reportAdminError(error);
+      }
+    };
+
+    window.admDeleteAdmin = async function(email) {
+      if (!requireAdmin()) return;
+      if (email.toLowerCase() === ROOT_ADMIN_EMAIL) {
+        toast("لا يمكن حذف المشرف الرئيسي.");
+        return;
+      }
+      try {
+        if (!db || !fs) throw new Error("الاتصال بـ Firebase غير متاح.");
+        await fs.deleteDoc(fs.doc(db, "admins", email.toLowerCase()));
+        await loadAdmins();
+        toast("تم حذف المشرف.");
+      } catch (error) {
+        reportAdminError(error);
+      }
+    };
+
+    window.admLogin = async function() {
+      const message = document.getElementById("admAuthMessage");
+      if (!auth || !authMod) {
+        message.textContent = "تعذر الاتصال بخدمة المصادقة. تحقق من اتصال الإنترنت وإعداد Firebase.";
+        return;
+      }
+      const email = document.getElementById("admLoginEmail").value.trim();
+      const pass = document.getElementById("admLoginPass").value;
+      message.textContent = "";
+      try {
+        await authMod.signInWithEmailAndPassword(auth, email, pass);
+      } catch (error) {
+        message.textContent = "تعذر تسجيل الدخول: " + error.message;
+      }
+    };
+
+    window.admLogout = async function() {
+      if (auth && authMod) await authMod.signOut(auth);
+    };
+
+    // === Comments API for Students inside Main Modal ===
+    window.loadApprovedComments = async function() {
+      const listEl = document.getElementById("approvedCommentsList");
+      if (!listEl) return;
+      if (!db || !fs) {
+        listEl.textContent = "تعذر الاتصال بخدمة التعليقات.";
+        return;
+      }
+      let items;
+      try {
+        const q = fs.query(fs.collection(db, "comments"), fs.where("status", "==", "approved"));
+        const snap = await fs.getDocs(q);
+        items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      } catch (error) {
+        console.error("تعذر تحميل التعليقات المعتمدة:", error);
+        listEl.textContent = "تعذر تحميل التعليقات. حاول مجدداً لاحقاً.";
+        return;
+      }
+      if (!items.length) {
+        listEl.innerHTML = "<p style='color:#94a3b8;'>لا توجد تعليقات معتمدة بعد. كن أول من يشارك!</p>";
+        return;
+      }
+      listEl.innerHTML = items.map(c => `
+        <div style="border:1px solid rgba(148,163,184,0.25); border-radius:8px; padding:8px 10px; margin-top:8px;">
+          <strong>${window.escapePortalHtml(c.studentName || "زائر")}</strong>
+          <small style="color:#94a3b8;"> (${window.escapePortalHtml(c.component || "General")})</small>
+          <p style="margin-top:4px;">${window.escapePortalHtml(c.text)}</p>
+        </div>
+      `).join("");
+    };
+
+    window.submitPortalComment = async function() {
+      const statusEl = document.getElementById("commentStatusMsg");
+      const name = (document.getElementById("commentNameInput")?.value || "").trim() || "زائر";
+      const component = document.getElementById("commentComponentInput")?.value || "General";
+      const text = (document.getElementById("commentTextInput")?.value || "").trim();
+      if (!text) { if (statusEl) statusEl.textContent = "اكتب نص التعليق أولاً."; return; }
+      if (text.length > 2000) {
+        if (statusEl) statusEl.textContent = "الحد الأقصى لطول التعليق 2000 حرف.";
+        return;
+      }
+      if (!db || !fs) {
+        if (statusEl) statusEl.textContent = "تعذر الاتصال بخدمة التعليقات. لم يتم إرسال تعليقك.";
+        return;
+      }
+      try {
+        await fs.addDoc(fs.collection(db, "comments"), {
+          studentName: name.slice(0, 100),
+          component: component.slice(0, 80),
+          text,
+          status: "pending",
+          createdAt: fs.serverTimestamp()
+        });
+        document.getElementById("commentTextInput").value = "";
+        if (statusEl) {
+          statusEl.style.color = "#4ade80";
+          statusEl.textContent = "تم إرسال تعليقك بنجاح وبانتظار موافقة المشرف ✓";
+        }
+      } catch (error) {
+        console.error("تعذر إرسال التعليق:", error);
+        if (statusEl) statusEl.textContent = "تعذر إرسال التعليق. حاول مجدداً لاحقاً.";
+      }
+    };
+
+    // === Initialize cached state immediately (works 100% offline/VS Code too!) ===
+    const cachedTheme = readLocalJson("portal_theme", null);
+    if (cachedTheme) applyThemeData(cachedTheme);
+    applySettingsToPortal();
+    applyFeaturesToPortal();
+    applyVisitorAppearance();
+    admSetLang(currentLang);
+    if (!ADM_I18N[currentLang]) admSetLang("ar");
+
+    // === Sync with Firebase Firestore in background ===
+    (async function initFirebase() {
+      try {
+        const appMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+        fs = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+        authMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
+        const app = appMod.initializeApp(firebaseConfig);
+        db = fs.getFirestore(app);
+        auth = authMod.getAuth(app);
+
+        let tSnap, mSnap, fSnap, aSnap;
+        try {
+          [tSnap, mSnap, fSnap, aSnap] = await Promise.all([
+            fs.getDoc(fs.doc(db, "site_settings", "theme")),
+            fs.getDoc(fs.doc(db, "site_settings", "main")),
+            fs.getDoc(fs.doc(db, "site_settings", "features")),
+            fs.getDoc(fs.doc(db, "site_settings", "appearance"))
+          ]);
+        } catch (error) {
+          console.error("تعذر تحميل إعدادات الموقع من Firestore:", error);
+          document.getElementById("admAuthMessage").textContent = "تعذر تحميل بعض إعدادات الموقع. تحقق من اتصال Firebase وقواعد القراءة.";
+        }
+        if (tSnap && tSnap.exists()) { applyThemeData(tSnap.data()); localStorage.setItem("portal_theme", JSON.stringify(tSnap.data())); }
+        if (mSnap && mSnap.exists()) { window.__portalSettings = mSnap.data(); localStorage.setItem("portal_settings", JSON.stringify(mSnap.data())); applySettingsToPortal(); }
+        if (fSnap && fSnap.exists()) {
+          const fd = fSnap.data();
+          if (fd.features) { features = { ...DEFAULT_FEATURES, ...fd.features }; localStorage.setItem("portal_features", JSON.stringify(features)); }
+          if (Array.isArray(fd.customSections)) { customSections = fd.customSections; localStorage.setItem("portal_custom_sections", JSON.stringify(customSections)); }
+          applyFeaturesToPortal();
+        }
+        if (aSnap && aSnap.exists()) {
+          const remoteAppearance = aSnap.data();
+          appearance = {
+            ...DEFAULT_APPEARANCE,
+            ...remoteAppearance,
+            seasons: { ...DEFAULT_APPEARANCE.seasons, ...(remoteAppearance.seasons || {}) },
+            occasions: Array.isArray(remoteAppearance.occasions) ? remoteAppearance.occasions : DEFAULT_APPEARANCE.occasions.slice()
+          };
+          localStorage.setItem("portal_appearance", JSON.stringify(appearance));
+          applyVisitorAppearance();
+        }
+
+        authMod.onAuthStateChanged(auth, async (user) => {
+          if (adminRoleUnsubscribe) {
+            adminRoleUnsubscribe();
+            adminRoleUnsubscribe = null;
+          }
+          const overlayOpen = document.getElementById("adminOverlay").classList.contains("open");
+          isAuthedAdmin = false;
+          document.getElementById("admGlobalFontControls").style.display = "none";
+          if (overlayOpen) {
+            document.getElementById("admAuthBox").style.display = "block";
+            document.getElementById("admMain").style.display = "none";
+          }
+          if (!user) {
+            document.getElementById("admUserBadge").textContent = "";
+            document.getElementById("admLogoutBtn").style.display = "none";
+            if (overlayOpen) {
+              document.getElementById("admAuthBox").style.display = "block";
+              document.getElementById("admMain").style.display = "none";
+            }
+            return;
+          }
+          if (overlayOpen) document.getElementById("admAuthMessage").textContent = "جارٍ التحقق من صلاحيات الحساب...";
+          const email = (user.email || "").toLowerCase();
+          let authorized = email === ROOT_ADMIN_EMAIL;
+          try {
+            if (!authorized && email) {
+              const adminDoc = await fs.getDoc(fs.doc(db, "admins", email));
+              authorized = adminDoc.exists();
+            }
+            if (!authorized) {
+              document.getElementById("admAuthMessage").textContent = "هذا الحساب غير مخوّل للوصول إلى لوحة الإدارة.";
+              await authMod.signOut(auth);
+              return;
+            }
+            isAuthedAdmin = true;
+            document.getElementById("admUserBadge").textContent = email;
+            document.getElementById("admLogoutBtn").style.display = "inline-flex";
+            document.getElementById("admGlobalFontControls").style.display = "flex";
+            if (email !== ROOT_ADMIN_EMAIL) {
+              const roleRef = fs.doc(db, "admins", email);
+              adminRoleUnsubscribe = fs.onSnapshot(roleRef, (snapshot) => {
+                if (!snapshot.exists()) {
+                  isAuthedAdmin = false;
+                  document.getElementById("admAuthMessage").textContent = "تم إلغاء صلاحية هذا الحساب.";
+                  document.getElementById("admMain").style.display = "none";
+                  if (document.getElementById("adminOverlay").classList.contains("open")) {
+                    document.getElementById("admAuthBox").style.display = "block";
+                  }
+                  authMod.signOut(auth).catch(error => console.error("تعذر إنهاء جلسة المشرف الملغاة:", error));
+                }
+              }, error => console.error("تعذر متابعة صلاحية المشرف:", error));
+            }
+            if (overlayOpen) {
+              document.getElementById("admAuthBox").style.display = "none";
+              document.getElementById("admMain").style.display = "flex";
+              renderFeatureToggles();
+              renderCustomSectionsAdmin();
+              renderAppearanceControls();
+              applySettingsToPortal();
+            }
+          } catch (error) {
+            isAuthedAdmin = false;
+            console.error("تعذر التحقق من صلاحية المشرف:", error);
+            if (overlayOpen) {
+              document.getElementById("admAuthMessage").textContent = "تعذر التحقق من الصلاحيات. تحقق من نشر قواعد Firestore واتصال الإنترنت.";
+              document.getElementById("admAuthBox").style.display = "block";
+              document.getElementById("admMain").style.display = "none";
+            }
+            await authMod.signOut(auth);
+            return;
+          }
+          try {
+            await Promise.all([loadAdminComments(), loadAdmins()]);
+          } catch (error) {
+            console.error("تعذر تحميل بيانات لوحة الإدارة:", error);
+            if (overlayOpen) {
+              document.getElementById("admAuthMessage").textContent = "تم التحقق من الحساب، لكن تعذر تحميل بيانات الإدارة. تحقق من قواعد Firestore.";
+            }
+          }
+        });
+      } catch (e) {
+        console.error("Firebase initialization failed:", e);
+        document.getElementById("admAuthMessage").textContent = "تعذر الاتصال بـ Firebase. لوحة الإدارة والتعليقات تتطلب اتصالاً صالحاً.";
+      }
+    })();
+  </script>
+</body>
+</html>

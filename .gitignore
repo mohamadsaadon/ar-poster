@@ -1,0 +1,15 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+posters_kb.db
+posters_knowledge.db
+*.db-journal
+*.db-shm
+*.db-wal
+logs/*.log
+poster_pdf_*/
+*.tmp

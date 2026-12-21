@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ماسح قطع الحاسوب بالذكاء الاصطناعي - Teachable Machine</title>
+
+  <!-- مكتبات TensorFlow.js و Teachable Machine المجانية -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #020617;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* الشريط العلوي */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .top-bar h1 {
+      margin: 0;
+      font-size: 14px;
+      color: #38bdf8;
+    }
+
+    .back-link {
+      font-size: 12px;
+      color: #e2e8f0;
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 6px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* مربع إدخال رابط النموذج */
+    .setup-card {
+      background: #0f172a;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .setup-card label {
+      display: block;
+      font-size: 12.5px;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    .url-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .url-input {
+      flex: 1;
+      background: #020617;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      color: #f8fafc;
+      padding: 10px;
+      font-size: 12.5px;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: #0284c7;
+      color: #fff;
+    }
+
+    .btn-success {
+      background: #16a34a;
+      color: #fff;
+    }
+
+    .btn-stop {
+      background: #dc2626;
+      color: #fff;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* مساحة الكاميرا */
+    .camera-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .camera-box canvas,
+    .camera-box video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .camera-placeholder {
+      text-align: center;
+      color: #94a3b8;
+      font-size: 13px;
+      padding: 20px;
+    }
+
+    .status-pill {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #fbbf24;
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    .status-pill.detected {
+      color: #4ade80;
+      border-color: rgba(34, 197, 94, 0.5);
+    }
+
+    .controls-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .controls-row .btn {
+      flex: 1;
+    }
+
+    /* شريط نسبة الثقة */
+    .confidence-box {
+      background: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .conf-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      margin-bottom: 6px;
+      color: #cbd5e1;
+    }
+
+    .conf-track {
+      height: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .conf-fill {
+      height: 100%;
+      width: 0%;
+      background: #38bdf8;
+      transition: width 0.15s ease, background 0.15s ease;
+    }
+
+    /* بطاقة الشرح الهندسي */
+    .info-card {
+      background: #0f172a;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 16px;
+      padding: 16px;
+      display: none;
+    }
+
+    .info-card.visible {
+      display: block;
+    }
+
+    .info-card h2 {
+      margin: 0 0 6px;
+      font-size: 17px;
+      color: #38bdf8;
+    }
+
+    .info-card p {
+      margin: 0 0 10px;
+      font-size: 13.5px;
+      line-height: 1.7;
+      color: #e2e8f0;
+    }
+
+    .section-box {
+      background: rgba(30, 41, 59, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    .section-box h3 {
+      margin: 0 0 6px;
+      font-size: 13.5px;
+      color: #fbbf24;
+    }
+
+    .specs-list {
+      margin: 0;
+      padding-right: 18px;
+      font-size: 13px;
+      line-height: 1.75;
+      color: #cbd5e1;
+    }
+
+    /* نافذة الاختبار القصير */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(2, 6, 23, 0.8);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      background: #0f172a;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 8px;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 16px;
+      color: #38bdf8;
+    }
+
+    .close-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      width: 30px;
+      height: 30px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .quiz-option {
+      width: 100%;
+      text-align: right;
+      margin-top: 8px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #f1f5f9;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+
+    .quiz-option.correct {
+      background: rgba(34, 197, 94, 0.25);
+      border-color: #22c55e;
+    }
+
+    .quiz-option.wrong {
+      background: rgba(239, 68, 68, 0.25);
+      border-color: #ef4444;
+    }
+
+    .quiz-feedback {
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <h1>ماسح القطع الحقيقية (AI Scanner)</h1>
+    <a class="back-link" href="./index.html">بوستر WebAR</a>
+  </div>
+
+  <div class="container">
+    <!-- إدخال رابط نموذج Teachable Machine -->
+    <div class="setup-card">
+      <label for="modelUrlInput">رابط نموذج Teachable Machine (ينتهي بـ <code>/</code>):</label>
+      <div class="url-row">
+        <input id="modelUrlInput" class="url-input" type="url" placeholder="https://teachablemachine.withgoogle.com/models/[...]" />
+      </div>
+    </div>
+
+    <!-- عرض الكاميرا -->
+    <div class="camera-box" id="cameraBox">
+      <div class="camera-placeholder" id="cameraPlaceholder">
+        ألصق رابط النموذج بالأعلى ثم اضغط «تشغيل الكاميرا»
+      </div>
+      <span class="status-pill" id="statusPill">جاهز للبدء</span>
+    </div>
+
+    <!-- أزرار التحكم -->
+    <div class="controls-row">
+      <button id="startBtn" class="btn btn-primary" onclick="startScanner()">تشغيل الكاميرا</button>
+      <button id="stopBtn" class="btn btn-stop" onclick="stopScanner()" disabled>إيقاف</button>
+    </div>
+
+    <!-- شريط نسبة الثقة -->
+    <div class="confidence-box">
+      <div class="conf-header">
+        <span id="detectedLabel">القطعة المكتشفة: —</span>
+        <span id="confidenceText">0%</span>
+      </div>
+      <div class="conf-track">
+        <div id="confidenceFill" class="conf-fill"></div>
+      </div>
+    </div>
+
+    <!-- بطاقة الشرح الهندسي الكامل -->
+    <div id="infoCard" class="info-card">
+      <h2 id="infoTitle"></h2>
+      <p id="infoDesc"></p>
+
+      <div class="section-box">
+        <h3>المكونات الداخلية والبنية المعمارية</h3>
+        <ul id="infoArch" class="specs-list"></ul>
+      </div>
+
+      <div class="section-box">
+        <h3>البوابات المنطقية والدوائر المستخدمة</h3>
+        <ul id="infoGates" class="specs-list"></ul>
+      </div>
+
+      <div class="section-box">
+        <h3>طريقة تكوين الذاكرة / التخزين</h3>
+        <ul id="infoMemory" class="specs-list"></ul>
+      </div>
+
+      <button class="btn btn-success" style="width:100%; margin-top:12px;" onclick="openQuiz()">اختبار قصير حول هذه القطعة</button>
+    </div>
+  </div>
+
+  <!-- نافذة الاختبار -->
+  <div id="modalOverlay" class="modal-overlay" onclick="if(event.target === this) closeQuiz()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="quizTitle">اختبار قصير</h2>
+        <button class="close-btn" onclick="closeQuiz()">×</button>
+      </div>
+      <div id="quizBody"></div>
+    </div>
+  </div>
+
+  <script>
+    // ضع رابط نموذجك هنا بشكل دائم بعد التدريب (اختياري؛ يمكن أيضاً لصقه في المربع أعلى الصفحة)
+    const DEFAULT_MODEL_URL = "";
+
+    // حد الثقة الأدنى لإظهار الشرح (0.85 = 85%)
+    const CONFIDENCE_THRESHOLD = 0.85;
+
+    // قاعدة الشروحات الهندسية المطابقة لأسماء الفئات (Classes) في Teachable Machine
+    const COMPONENTS_DATA = {
+      CPU: {
+        name: "وحدة المعالجة المركزية (CPU)",
+        description: "عقل الحاسوب المسؤول عن تنفيذ التعليمات (Fetch - Decode - Execute). في المعالجات الحديثة قد يُدمج متحكم الذاكرة (الذي كان سابقاً ضمن الجسر الشمالي) داخل المعالج نفسه لتسريع الاتصال بالـ RAM.",
+        architecture: [
+          "وحدة الحساب والمنطق (ALU): تنفذ الجمع والطرح والمقارنات والعمليات المنطقية.",
+          "وحدة التحكم (CU): تنسق جلب التعليمات وتوجيه البيانات بين الأجزاء.",
+          "المسجلات (Registers) وذاكرة الكاش (L1/L2/L3): أسرع ذاكرة داخل الشريحة."
+        ],
+        gates: [
+          "البوابات الأساسية: AND، OR، NOT، NAND، NOR، وXOR المبنية من ترانزستورات CMOS.",
+          "دوائر الجامع النصفي والكامل (Half/Full Adder) بالاعتماد على XOR وAND للعمليات الحسابية.",
+          "المُختارات (Multiplexers) وفاكّات التشفير (Decoders) لاختيار المسجلات والتعليمات."
+        ],
+        memoryBuild: [
+          "المسجلات (Registers) تُبنى من دوائر Flip-Flop (مثل D Flip-Flop) لتخزين بت واحد طالما تصل الطاقة.",
+          "ذاكرة الكاش تُبنى بطريقة SRAM باستخدام 6 ترانزستورات لكل خلية (6T Cell) لسرعة فائقة بدون إنعاش دوري."
+        ],
+        quiz: [
+          {
+            q: "ما البوابة المنطقية التي تُستخدم مع AND لبناء دائرة الجامع (Adder) داخل ALU؟",
+            options: ["بوابة XOR", "بوابة NOT فقط", "مكثف كهربائي"],
+            answer: 0
+          }
+        ]
+      },
+      RAM: {
+        name: "الذاكرة المؤقتة (RAM)",
+        description: "ذاكرة وصول عشوائي متطايرة عالية السرعة تحتفظ بالبرامج والبيانات قيد التشغيل حالياً ليصل إليها المعالج بسرعة.",
+        architecture: [
+          "مصفوفة الخلايا (Memory Array): مرتبة على شكل صفوف (Wordlines) وأعمدة (Bitlines).",
+          "فاكّ شفرة العناوين (Row/Column Address Decoder): يحدد موقع الخلية المطلوبة.",
+          "مضخمات الإحساس (Sense Amplifiers): تقرأ الشحنة الكهربائية الصغيرة وتعيد شحنها."
+        ],
+        gates: [
+          "بوابات NAND / NOR / AND داخل فاكّ شفرة العناوين (Address Decoder) لتفعيل صف واحد في كل عملية.",
+          "بوابات منطقية ودوائر Flip-Flop داخل متحكم التوقيت لدورات القراءة والكتابة والإنعاش (Refresh)."
+        ],
+        memoryBuild: [
+          "في DRAM الشائعة (DDR4/DDR5) تُبنى كل خلية (Bit) من ترانزستور واحد + مكثف واحد (1T1C): مشحون = 1، مفرغ = 0.",
+          "بسبب تسرب الشحنة تُنعَش آلاف المرات في الثانية؛ وعند انقطاع الكهرباء تُفقد البيانات فوراً (Volatile)."
+        ],
+        quiz: [
+          {
+            q: "ممّ تتكون الخلية الواحدة (Bit) في ذاكرة DRAM؟",
+            options: ["ترانزستور واحد ومكثف واحد (1T1C)", "قرص ممغنط", "ملف نحاسي فقط"],
+            answer: 0
+          }
+        ]
+      },
+      ROM: {
+        name: "الذاكرة الدائمية (ROM)",
+        description: "ذاكرة غير متطايرة تحتفظ ببرنامج الإقلاع الأساسي (BIOS/UEFI) لفحص المكونات (POST) وتشغيل النظام.",
+        architecture: [
+          "مصفوفة تخزين دائمة مرتبطة بفاكّ شفرة العناوين (Address Decoder).",
+          "رقاقة BIOS أو UEFI Flash على اللوحة الأم لتحديث الـ Firmware.",
+          "واجهة اتصال تسلسلية (SPI) لنقل تعليمات الإقلاع إلى الجسر الجنوبي أو PCH."
+        ],
+        gates: [
+          "مصفوفة بوابات OR / AND قابلة للبرمجة في Mask ROM وPROM يحدد تقاطعها قيمة البت 1 أو 0.",
+          "فاكّات التشفير (Decoders) المبنية من بوابات NOT وAND."
+        ],
+        memoryBuild: [
+          "في ROM التقليدية: روابط ثابتة أو ديودات تحدد القيمة عند التصنيع.",
+          "في EEPROM وFlash الحديثة: ترانزستور البوابة العائمة (Floating-Gate MOSFET) يحبس الإلكترونات داخل طبقة معزولة لتبقى البيانات محفوظة بدون كهرباء."
+        ],
+        quiz: [
+          {
+            q: "أي ترانزستور يحفظ البيانات بشكل دائم في شرائح EEPROM وFlash ROM؟",
+            options: ["Floating-Gate MOSFET", "مكثف DRAM عادي", "مقاومة متغيرة"],
+            answer: 0
+          }
+        ]
+      },
+      Motherboard: {
+        name: "اللوحة الأم (Motherboard)",
+        description: "اللوحة الرئيسية التي تربط جميع مكونات الحاسوب وتوفر الطاقة ونواقل البيانات (Data, Address, Control Buses).",
+        architecture: [
+          "الجسر الشمالي (Northbridge): يربط المعالج بالمكونات السريعة كذاكرة RAM وكرت الشاشة (دُمج حديثاً داخل المعالج).",
+          "الجسر الجنوبي (Southbridge): يدير الأجهزة الأبطأ مثل SATA وUSB والصوت والشبكة وBIOS/ROM (تطور حديثاً إلى شريحة PCH).",
+          "مقبس المعالج (CPU Socket)، شقوق RAM، ومنافذ التوسعة PCIe وM.2."
+        ],
+        gates: [
+          "شرائح الجسر (Chipset) تضم ملايين البوابات (AND, OR, NAND, Buffers, Flip-Flops) لتوجيه الإشارات.",
+          "دوائر التحكم بالناقل (Bus Arbiters) ومقارنات العناوين (XNOR/AND) لمنع تصادم البيانات."
+        ],
+        memoryBuild: [
+          "تحتضن شريحة BIOS/UEFI (ROM) وذاكرة CMOS الصغيرة المدعومة ببطارية لحفظ إعدادات الوقت والتاريخ والإقلاع.",
+          "توفر مسارات نحاسية متعددة الطبقات (PCB Layers) ومولد ساعة (Clock Generator) لتزامن الإشارات."
+        ],
+        quiz: [
+          {
+            q: "أي شريحة كانت مسؤولة تقليدياً عن ربط المعالج بذاكرة RAM وكرت الشاشة؟",
+            options: ["الجسر الشمالي (Northbridge)", "الجسر الجنوبي (Southbridge)", "ذاكرة CMOS"],
+            answer: 0
+          }
+        ]
+      },
+      Storage: {
+        name: "وحدات التخزين (Storage - HDD / SSD)",
+        description: "تحفظ نظام التشغيل والملفات بشكل دائم (Non-Volatile) إما مغناطيسياً في HDD أو إلكترونياً عبر NAND Flash في SSD.",
+        architecture: [
+          "HDD: أقراص ممغنطة (Platters) + ذراع ورأس قراءة/كتابة متحرك.",
+          "SSD: شرائح NAND Flash + شريحة متحكم (Controller) + أحياناً ذاكرة DRAM Cache.",
+          "واجهات التوصيل: SATA وNVMe عبر M.2/PCIe."
+        ],
+        gates: [
+          "متحكم SSD يضم بوابات ودوائر لتصحيح الأخطاء (ECC)، وتوزيع الكتابة (Wear Leveling)، وترجمة العناوين (FTL).",
+          "سمّيت ذاكرة NAND Flash لأن خلاياها موصلة على التوالي بطريقة تشبه بوابة NAND المنطقية."
+        ],
+        memoryBuild: [
+          "في HDD: يُمثّل البت 0 أو 1 بتغيير اتجاه المجال المغناطيسي على المسارات والقطاعات.",
+          "في SSD (NAND Flash): تُحبس الإلكترونات في خلايا Charge-Trap أو Floating-Gate (SLC / MLC / TLC / QLC) لقياس مستويات الجهد."
+        ],
+        quiz: [
+          {
+            q: "لماذا سميت ذاكرة الـ SSD باسم NAND Flash؟",
+            options: ["لأن خلاياها موصلة على التوالي بطريقة تشبه بوابة NAND", "لأنها تعتمد على المغناطيس", "لأنها متطايرة"],
+            answer: 0
+          }
+        ]
+      }
+    };
+
+    let model = null;
+    let videoStream = null;
+    let videoEl = null;
+    let isRunning = false;
+    let activeKey = null;
+    let rafId = null;
+
+    const urlInput = document.getElementById("modelUrlInput");
+    const savedUrl = localStorage.getItem("tm_model_url") || DEFAULT_MODEL_URL;
+    if (savedUrl) urlInput.value = savedUrl;
+
+    function normalizeModelUrl(raw) {
+      let clean = raw.trim();
+      if (!clean) return "";
+      if (!clean.endsWith("/")) clean += "/";
+      return clean;
+    }
+
+    // مطابقة اسم الفئة من Teachable Machine حتى لو اختلفت حالة الأحرف أو المسافات
+    function resolveComponentKey(className) {
+      const normalized = className.toLowerCase().trim();
+      if (normalized.includes("background") || normalized.includes("خلفية")) return null;
+      if (normalized.includes("cpu")) return "CPU";
+      if (normalized.includes("ram")) return "RAM";
+      if (normalized.includes("rom") || normalized.includes("bios")) return "ROM";
+      if (normalized.includes("motherboard") || normalized.includes("mobo") || normalized.includes("اللوحة")) return "Motherboard";
+      if (normalized.includes("storage") || normalized.includes("ssd") || normalized.includes("hdd")) return "Storage";
+      return null;
+    }
+
+    async function startScanner() {
+      const baseUrl = normalizeModelUrl(urlInput.value);
+      if (!baseUrl) {
+        alert("يرجى لصق رابط نموذج Teachable Machine أولاً.");
+        return;
+      }
+
+      localStorage.setItem("tm_model_url", baseUrl);
+
+      const startBtn = document.getElementById("startBtn");
+      const stopBtn = document.getElementById("stopBtn");
+      const statusPill = document.getElementById("statusPill");
+      const cameraBox = document.getElementById("cameraBox");
+      const placeholder = document.getElementById("cameraPlaceholder");
+
+      startBtn.disabled = true;
+      statusPill.textContent = "جاري تحميل النموذج...";
+      statusPill.classList.remove("detected");
+
+      try {
+        model = await tmImage.load(baseUrl + "model.json", baseUrl + "metadata.json");
+
+        videoStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "environment" },
+          audio: false
+        });
+
+        videoEl = document.createElement("video");
+        videoEl.srcObject = videoStream;
+        videoEl.setAttribute("playsinline", "true");
+        videoEl.muted = true;
+        await videoEl.play();
+
+        if (placeholder) placeholder.style.display = "none";
+        const oldVideo = cameraBox.querySelector("video");
+        if (oldVideo) oldVideo.remove();
+        cameraBox.insertBefore(videoEl, statusPill);
+
+        isRunning = true;
+        stopBtn.disabled = false;
+        statusPill.textContent = "وجّه الكاميرا نحو قطعة حاسوب";
+        loop();
+      } catch (err) {
+        console.error(err);
+        alert("تعذر تشغيل النموذج أو الكاميرا. تأكد من صحة رابط النموذج (ينتهي بـ /) ومن منح إذن الكاميرا في المتصفح.");
+        startBtn.disabled = false;
+        statusPill.textContent = "خطأ في التشغيل";
+      }
+    }
+
+    async function loop() {
+      if (!isRunning || !model || !videoEl) return;
+      await predict();
+      rafId = requestAnimationFrame(loop);
+    }
+
+    async function predict() {
+      const predictions = await model.predict(videoEl);
+      let best = predictions[0];
+      for (const p of predictions) {
+        if (p.probability > best.probability) best = p;
+      }
+
+      const percent = Math.round(best.probability * 100);
+      const detectedLabel = document.getElementById("detectedLabel");
+      const confidenceText = document.getElementById("confidenceText");
+      const confidenceFill = document.getElementById("confidenceFill");
+      const statusPill = document.getElementById("statusPill");
+
+      detectedLabel.textContent = `التعرّف الحالي: ${best.className}`;
+      confidenceText.textContent = `${percent}%`;
+      confidenceFill.style.width = `${percent}%`;
+
+      const compKey = resolveComponentKey(best.className);
+      if (compKey && best.probability >= CONFIDENCE_THRESHOLD) {
+        confidenceFill.style.background = "#22c55e";
+        statusPill.textContent = `تم رصد: ${compKey}`;
+        statusPill.classList.add("detected");
+        if (activeKey !== compKey) {
+          activeKey = compKey;
+          renderInfoCard(compKey);
+        }
+      } else {
+        confidenceFill.style.background = "#38bdf8";
+        statusPill.textContent = "وجّه الكاميرا بوضوح نحو القطعة";
+        statusPill.classList.remove("detected");
+      }
+    }
+
+    function renderInfoCard(key) {
+      const item = COMPONENTS_DATA[key];
+      document.getElementById("infoTitle").textContent = item.name;
+      document.getElementById("infoDesc").textContent = item.description;
+      document.getElementById("infoArch").innerHTML = item.architecture.map((s) => `<li>${s}</li>`).join("");
+      document.getElementById("infoGates").innerHTML = item.gates.map((s) => `<li>${s}</li>`).join("");
+      document.getElementById("infoMemory").innerHTML = item.memoryBuild.map((s) => `<li>${s}</li>`).join("");
+      document.getElementById("infoCard").classList.add("visible");
+    }
+
+    function stopScanner() {
+      isRunning = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      if (videoStream) {
+        videoStream.getTracks().forEach((t) => t.stop());
+        videoStream = null;
+      }
+      if (videoEl) {
+        videoEl.remove();
+        videoEl = null;
+      }
+      const placeholder = document.getElementById("cameraPlaceholder");
+      if (placeholder) placeholder.style.display = "block";
+      document.getElementById("startBtn").disabled = false;
+      document.getElementById("stopBtn").disabled = true;
+      document.getElementById("statusPill").textContent = "متوقف";
+      document.getElementById("statusPill").classList.remove("detected");
+    }
+
+    function openQuiz() {
+      if (!activeKey) return;
+      const item = COMPONENTS_DATA[activeKey];
+      const q = item.quiz[0];
+      document.getElementById("quizTitle").textContent = `اختبار: ${item.name}`;
+      document.getElementById("quizBody").innerHTML = `
+        <p style="font-size:14.5px; font-weight:700; margin:0 0 8px;">${q.q}</p>
+        ${q.options.map((opt, idx) => `<button class="quiz-option" onclick="checkQuiz(${idx}, ${q.answer}, this)">${opt}</button>`).join("")}
+        <div id="quizFeedback" class="quiz-feedback"></div>
+      `;
+      document.getElementById("modalOverlay").classList.add("open");
+    }
+
+    function checkQuiz(selected, correct, btn) {
+      const btns = document.querySelectorAll(".quiz-option");
+      const fb = document.getElementById("quizFeedback");
+      btns.forEach((b) => (b.disabled = true));
+      if (selected === correct) {
+        btn.classList.add("correct");
+        fb.textContent = "إجابة صحيحة!";
+        fb.style.color = "#4ade80";
+      } else {
+        btn.classList.add("wrong");
+        btns[correct].classList.add("correct");
+        fb.textContent = "إجابة غير صحيحة، تم توضيح الإجابة الصحيحة باللون الأخضر.";
+        fb.style.color = "#f87171";
+      }
+    }
+
+    function closeQuiz() {
+      document.getElementById("modalOverlay").classList.remove("open");
+    }
+  </script>
+</body>
+</html>
