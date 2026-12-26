@@ -4,7 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>البوابة التفاعلية - هندسة تقنيات الشبكات وبرمجيات الحاسوب</title>
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
   <link rel="preconnect" href="https://aframe.io" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 
@@ -516,6 +519,18 @@
       white-space: nowrap;
     }
 
+    .install-control[hidden] {
+      display: none !important;
+    }
+
+    .ios-install-hint {
+      max-width: 145px;
+      white-space: normal;
+      text-align: center;
+      line-height: 1.25;
+      cursor: default;
+    }
+
     .modal-box, .modal-box p, .modal-box li, .section-box p, .section-box div {
       font-size: var(--font-size-base);
     }
@@ -949,7 +964,8 @@
       </button>
     </div>
     <div class="header-actions">
-      <button id="headerInstallBtn" class="install-pill" onclick="triggerInstallApp()" data-feature="showInstall" data-i18n-portal="navInstall">تنزيل التطبيق</button>
+      <button id="headerInstallBtn" class="install-pill install-control" onclick="triggerInstallApp()" data-feature="showInstall" data-i18n-portal="navInstall" hidden>تنزيل التطبيق</button>
+      <span id="headerIOSInstallHint" class="install-pill install-control ios-install-hint" data-feature="showInstall" data-i18n-portal="iosInstallHint" hidden></span>
       <span id="progressPill" class="progress-pill">0 / 5 قطع</span>
       <button class="menu-btn" onclick="toggleDrawer()" aria-label="القائمة">☰</button>
     </div>
@@ -991,10 +1007,13 @@
       <span class="nav-badge">Firebase</span>
     </button>
     <div id="customSectionsNav"></div>
-    <button class="nav-btn" data-feature="showInstall" onclick="closeDrawer(); triggerInstallApp()">
+    <button id="drawerInstallBtn" class="nav-btn install-control" data-feature="showInstall" onclick="closeDrawer(); triggerInstallApp()" hidden>
       <span data-i18n-portal="navInstall">تنزيل التطبيق على الهاتف</span>
       <span class="nav-badge">App</span>
     </button>
+    <div id="drawerIOSInstallHint" class="nav-btn install-control ios-install-hint" data-feature="showInstall" hidden>
+      <span data-i18n-portal="iosInstallHint"></span>
+    </div>
     <button class="nav-btn" data-feature="showProfile" onclick="closeDrawer(); openModalView('profile')">
       <span data-i18n-portal="navProfile">تسجيل اسم الطالب / الزائر</span>
     </button>
@@ -1261,6 +1280,7 @@
         navScanner: "ماسح القطع بالذكاء الاصطناعي", navChallenges: "التحديات والألغاز",
         navHonor: "لوحة الشرف والفريق والمشرف", navVision: "رؤية القسم ورسالتنا",
         navComments: "تعليقات الطلاب والزوار", navInstall: "تنزيل التطبيق على الهاتف",
+        iosInstallHint: "على iPhone: مشاركة ثم «إضافة إلى الشاشة الرئيسية»",
         navProfile: "تسجيل اسم الطالب / الزائر", navAdmin: "لوحة الإدارة والإعدادات"
       },
       en: {
@@ -1269,6 +1289,7 @@
         navScanner: "AI component scanner", navChallenges: "Challenges and puzzles",
         navHonor: "Honor roll, team and supervisor", navVision: "Department vision",
         navComments: "Student and visitor comments", navInstall: "Install app on phone",
+        iosInstallHint: "iPhone: Share, then “Add to Home Screen”",
         navProfile: "Register student / visitor name", navAdmin: "Admin settings"
       },
       ku: {
@@ -1277,6 +1298,7 @@
         navScanner: "سکانەری زیرەکی پێکهاتەکان", navChallenges: "ئەرک و مەتەڵەکان",
         navHonor: "لیستی شانازی، تیم و سەرپەرشتیار", navVision: "دیدگای بەش",
         navComments: "بۆچوونی قوتابیان و سەردانکەران", navInstall: "دامەزراندنی ئەپ لە مۆبایل",
+        iosInstallHint: "لە ئایفۆن: هاوبەشکردن ← زیادکردن بۆ شاشەی سەرەکی",
         navProfile: "تۆمارکردنی ناوی قوتابی / سەردانکەر", navAdmin: "ڕێکخستنەکانی بەڕێوەبەر"
       }
     };
@@ -1957,18 +1979,48 @@
     };
 
     let deferredInstallPrompt = null;
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
+    const installButtons = [
+      document.getElementById("headerInstallBtn"),
+      document.getElementById("drawerInstallBtn")
+    ];
+    const iosInstallHints = [
+      document.getElementById("headerIOSInstallHint"),
+      document.getElementById("drawerIOSInstallHint")
+    ];
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+    const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+    if (isIOS && !isStandalone) {
+      iosInstallHints.forEach((hint) => { hint.hidden = false; });
+    }
+
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      if (isStandalone) return;
+      deferredInstallPrompt = event;
+      installButtons.forEach((button) => { button.hidden = false; });
+      iosInstallHints.forEach((hint) => { hint.hidden = true; });
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      installButtons.concat(iosInstallHints).forEach((control) => { control.hidden = true; });
     });
 
     window.triggerInstallApp = async function() {
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        await deferredInstallPrompt.userChoice;
-        deferredInstallPrompt = null;
-      } else {
-        alert("لتنزيل التطبيق على الهاتف: اضغط قائمة المتصفح (⋮) ثم اختر «إضافة إلى الشاشة الرئيسية / Install App».");
+      if (!deferredInstallPrompt) return;
+      const installPrompt = deferredInstallPrompt;
+      deferredInstallPrompt = null;
+      try {
+        await installPrompt.prompt();
+        const choice = await installPrompt.userChoice;
+        if (choice.outcome === "dismissed") {
+          installButtons.forEach((button) => { button.hidden = true; });
+        }
+      } catch (error) {
+        console.error("تعذر بدء تثبيت التطبيق:", error);
+        installButtons.forEach((button) => { button.hidden = true; });
       }
     };
 
@@ -2929,6 +2981,14 @@
         document.getElementById("admAuthMessage").textContent = "تعذر الاتصال بـ Firebase. لوحة الإدارة والتعليقات تتطلب اتصالاً صالحاً.";
       }
     })();
+  </script>
+  <script>
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js", { updateViaCache: "none" })
+          .catch((error) => console.error("تعذر تسجيل service worker:", error));
+      });
+    }
   </script>
 </body>
 </html>
