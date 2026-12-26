@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>البوابة التفاعلية - هندسة الشبكات وبرمجيات الحاسوب</title>
+  <title>البوابة التفاعلية - هندسة تقنيات الشبكات وبرمجيات الحاسوب</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="preconnect" href="https://aframe.io" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -944,7 +944,7 @@
         </svg>
       </div>
       <button class="brand-btn" onclick="openModalView('services')">
-        <span class="brand-title" id="headerDeptTitle">هندسة الشبكات وبرمجيات الحاسوب</span>
+        <span class="brand-title" id="headerDeptTitle">هندسة تقنيات الشبكات وبرمجيات الحاسوب</span>
         <span class="brand-sub" id="headerDeptSub">اضغط هنا لخدمات ومجتمع القسم</span>
       </button>
     </div>
@@ -1119,7 +1119,7 @@
   </div>
 
   <!-- التذييل -->
-  <footer>قسم هندسة الشبكات وبرمجيات الحاسوب - مشروع الواقع المعزز التفاعلي</footer>
+  <footer>قسم هندسة تقنيات الشبكات وبرمجيات الحاسوب - مشروع الواقع المعزز التفاعلي</footer>
 
   <!-- نافذة منبثقة موحدة لكل الأقسام -->
   <div class="modal-overlay" id="modalOverlay" onclick="if(event.target === this) closeModal()">
@@ -1297,7 +1297,8 @@
     // ذاكرة المتصفح لتتبع التقدم واسم الطالب
     function getExplored() {
       try {
-        return JSON.parse(localStorage.getItem("ar_explored_parts") || "[]");
+        const explored = JSON.parse(localStorage.getItem("ar_explored_parts") || "[]");
+        return Array.isArray(explored) ? explored : [];
       } catch (e) {
         return [];
       }
@@ -1317,9 +1318,18 @@
       const list = getExplored();
       progressPill.textContent = `${list.length} / 5 قطع`;
       const box = document.getElementById("drawerProfileBox");
-      box.innerHTML = name
-        ? `مرحباً <strong>${name}</strong>!<br>استكشفت <strong>${list.length} من 5</strong> مكونات.`
-        : "مرحباً بك! سجّل اسمك من القائمة لحفظ تقدمك في استكشاف قطع الحاسوب داخل المتصفح.";
+      box.replaceChildren();
+      if (name) {
+        box.append("مرحباً ");
+        const nameElement = document.createElement("strong");
+        nameElement.textContent = name;
+        box.append(nameElement, document.createElement("br"), "استكشفت ");
+        const exploredElement = document.createElement("strong");
+        exploredElement.textContent = `${list.length} من 5`;
+        box.append(exploredElement, " مكونات.");
+      } else {
+        box.textContent = "مرحباً بك! سجّل اسمك من القائمة لحفظ تقدمك في استكشاف قطع الحاسوب داخل المتصفح.";
+      }
     }
 
     refreshProfileUI();
@@ -1401,12 +1411,22 @@
       sendChat();
     }
 
-    function appendBubble(html, who) {
+    function appendBubbleMarkup(markup, who) {
       const box = document.getElementById("chatMessages");
       if (!box) return;
       const div = document.createElement("div");
       div.className = `chat-bubble ${who === "user" ? "chat-user" : "chat-bot"}`;
-      div.innerHTML = html;
+      div.innerHTML = markup;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function appendBubbleText(text, who) {
+      const box = document.getElementById("chatMessages");
+      if (!box) return;
+      const div = document.createElement("div");
+      div.className = `chat-bubble ${who === "user" ? "chat-user" : "chat-bot"}`;
+      div.textContent = text;
       box.appendChild(div);
       box.scrollTop = box.scrollHeight;
     }
@@ -1447,7 +1467,7 @@
       const question = input.value.trim();
       if (!question) return;
       input.value = "";
-      appendBubble(question, "user");
+      appendBubbleText(question, "user");
 
       const ctxName = activeIndex !== null ? COMPONENTS_DATA[activeIndex].name : "هندسة الحاسوب";
 
@@ -1462,7 +1482,7 @@
           if (res.ok) {
             const data = await res.json();
             if (data.reply) {
-              appendBubble(data.reply, "bot");
+              appendBubbleText(String(data.reply), "bot");
               return;
             }
           }
@@ -1477,9 +1497,9 @@
       const searchLink = `<br><a class="web-search-link" href="https://www.google.com/search?q=${searchQuery}" target="_blank" rel="noopener">ابحث عن هذا السؤال على الإنترنت ↗</a>`;
 
       if (local) {
-        appendBubble(local + searchLink, "bot");
+        appendBubbleMarkup(local + searchLink, "bot");
       } else {
-        appendBubble(`هذا السؤال خارج القاعدة المحلية حالياً، يمكنك فتح البحث المباشر للحصول على أدق تفاصيل من الإنترنت:${searchLink}`, "bot");
+        appendBubbleMarkup(`هذا السؤال خارج القاعدة المحلية حالياً، يمكنك فتح البحث المباشر للحصول على أدق تفاصيل من الإنترنت:${searchLink}`, "bot");
       }
     }
 
@@ -1563,7 +1583,7 @@
         const s = window.__portalSettings || {};
         const teamHtml = (s.team || "أضف أسماء فريق العمل من لوحة الإدارة (admin.html).")
           .split("\n").map(t => t.trim()).filter(Boolean).map(t => `<div>• ${escapePortalHtml(t)}</div>`).join("");
-        const supText = s.supervisor || "د. / اسم المشرف — قسم هندسة الشبكات وبرمجيات الحاسوب.";
+        const supText = s.supervisor || "د. / اسم المشرف — قسم هندسة تقنيات الشبكات وبرمجيات الحاسوب.";
         modalTitle.textContent = "فريق المشروع والمشرف";
         modalBody.innerHTML = `
           <div class="section-box">
@@ -1592,7 +1612,7 @@
           <div class="section-box">
             <h3>إضافة تعليق جديد</h3>
             <p style="font-size:12px; color:#cbd5e1; margin-bottom:8px;">يُرسل التعليق بحالة انتظار (Pending) ويظهر هنا بعد موافقة المشرف.</p>
-            <input id="commentNameInput" class="text-input" type="text" value="${escapePortalHtml(savedName)}" placeholder="اسمك (اختياري)" />
+            <input id="commentNameInput" class="text-input" type="text" placeholder="اسمك (اختياري)" />
             <select id="commentComponentInput" class="text-input" style="margin-top:8px;">
               <option value="General">عام</option>
               <option value="CPU">CPU</option>
@@ -1610,15 +1630,17 @@
             <div id="approvedCommentsList" style="font-size:13px; color:#e2e8f0;">جاري التحميل...</div>
           </div>
         `;
+        document.getElementById("commentNameInput").value = savedName;
         if (window.loadApprovedComments) window.loadApprovedComments();
       } else if (view === "profile") {
         const currentName = localStorage.getItem("ar_student_name") || "";
         modalTitle.textContent = "تسجيل اسم الطالب / الزائر";
         modalBody.innerHTML = `
           <p style="font-size:13px; color:#cbd5e1;">اكتب اسمك ليُحفظ محلياً في المتصفح مع سجل القطع التي استكشفتها:</p>
-          <input id="studentNameInput" class="text-input" type="text" value="${currentName}" placeholder="الاسم الثلاثي أو اسم الطالب" />
+          <input id="studentNameInput" class="text-input" type="text" placeholder="الاسم الثلاثي أو اسم الطالب" />
           <button class="btn btn-primary" style="width:100%;" onclick="saveStudentName()">حفظ الاسم</button>
         `;
+        document.getElementById("studentNameInput").value = currentName;
       }
       modalOverlay.classList.add("open");
     }
@@ -1958,6 +1980,17 @@
         .replace(/"/g, "&quot;");
     };
 
+    function safeHttpUrl(value) {
+      try {
+        const url = new URL(String(value));
+        return url.protocol === "https:" || url.protocol === "http:"
+          ? url.href
+          : "";
+      } catch (error) {
+        return "";
+      }
+    }
+
     function readLocalJson(key, fallback) {
       try {
         const value = localStorage.getItem(key);
@@ -2049,15 +2082,23 @@
 
     function applySettingsToPortal() {
       const s = window.__portalSettings || {};
-      const deptTitle = currentLang === "en" ? (s.deptNameEn || "Network & Software Engineering") : currentLang === "ku" ? (s.deptNameKu || "بەشی ئەندازیاری تۆڕ و نەرمەکاڵا") : (s.deptNameAr || "هندسة الشبكات وبرمجيات الحاسوب");
+      const deptTitle = currentLang === "en" ? (s.deptNameEn || "Network Technologies and Computer Software Engineering Department") : currentLang === "ku" ? (s.deptNameKu || "بەشی ئەندازیاری تۆڕ و نەرمەکاڵا") : (s.deptNameAr || "هندسة تقنيات الشبكات وبرمجيات الحاسوب");
       const titleEl = document.getElementById("headerDeptTitle");
       if (titleEl) titleEl.textContent = deptTitle;
       const logoBox = document.getElementById("headerLogoBox");
       if (logoBox && s.logoUrl) {
-        logoBox.innerHTML = `<img src="${window.escapePortalHtml(s.logoUrl)}" alt="logo" style="width:100%;height:100%;object-fit:cover;" />`;
+        const logoUrl = safeHttpUrl(s.logoUrl);
+        logoBox.replaceChildren();
+        if (logoUrl) {
+          const image = document.createElement("img");
+          image.src = logoUrl;
+          image.alt = "logo";
+          image.style.cssText = "width:100%;height:100%;object-fit:cover;";
+          logoBox.appendChild(image);
+        }
       }
-      const dAr = document.getElementById("admDeptAr"); if (dAr) dAr.value = s.deptNameAr || "قسم هندسة الشبكات وبرمجيات الحاسوب";
-      const dEn = document.getElementById("admDeptEn"); if (dEn) dEn.value = s.deptNameEn || "Network & Software Engineering Dept.";
+      const dAr = document.getElementById("admDeptAr"); if (dAr) dAr.value = s.deptNameAr || "هندسة تقنيات الشبكات وبرمجيات الحاسوب";
+      const dEn = document.getElementById("admDeptEn"); if (dEn) dEn.value = s.deptNameEn || "Network Technologies and Computer Software Engineering Department";
       const dKu = document.getElementById("admDeptKu"); if (dKu) dKu.value = s.deptNameKu || "بەشی ئەندازیاری تۆڕ و نەرمەکاڵای کۆمپیوتەر";
       const sup = document.getElementById("admSupervisor"); if (sup) sup.value = s.supervisor || "";
       const tm = document.getElementById("admTeam"); if (tm) tm.value = s.team || "";
@@ -2125,11 +2166,17 @@
       const navBox = document.getElementById("customSectionsNav");
       if (navBox) {
         navBox.innerHTML = customSections.filter(s => s.enabled !== false).map(s => `
-          <button class="nav-btn" onclick="closeDrawer(); openCustomSectionModal('${s.id}')">
+          <button class="nav-btn" data-section-id="${window.escapePortalHtml(s.id)}">
             <span>${window.escapePortalHtml(s.title)}</span>
             <span class="nav-badge">جديد</span>
           </button>
         `).join("");
+        navBox.onclick = (event) => {
+          const button = event.target.closest("button[data-section-id]");
+          if (!button || !navBox.contains(button)) return;
+          closeDrawer();
+          window.openCustomSectionModal(button.dataset.sectionId);
+        };
       }
 
       window.admRefreshDefaultChoices = function() {
@@ -2155,11 +2202,12 @@
     window.openCustomSectionModal = function(id) {
       const sec = customSections.find(s => s.id === id);
       if (!sec) return;
+      const safeLink = sec.link ? safeHttpUrl(sec.link) : "";
       modalTitle.textContent = sec.title;
       modalBody.innerHTML = `
         <div class="section-box">
           <p>${window.escapePortalHtml(sec.body || "")}</p>
-          ${sec.link ? `<a class="btn btn-primary" style="display:inline-block; margin-top:10px; text-decoration:none;" href="${window.escapePortalHtml(sec.link)}" target="_blank" rel="noopener">فتح الرابط</a>` : ""}
+          ${safeLink ? `<a class="btn btn-primary" style="display:inline-block; margin-top:10px; text-decoration:none;" href="${window.escapePortalHtml(safeLink)}" target="_blank" rel="noopener">فتح الرابط</a>` : ""}
         </div>
       `;
       modalOverlay.classList.add("open");
@@ -2192,16 +2240,29 @@
             <strong>${window.escapePortalHtml(s.title)}</strong>
             <div style="display:flex; align-items:center; gap:8px;">
               <label class="adm-switch">
-                <input type="checkbox" ${s.enabled !== false ? "checked" : ""} onchange="admToggleCustomSection('${s.id}', this.checked)" />
+                <input type="checkbox" data-action="toggle" data-section-id="${window.escapePortalHtml(s.id)}" ${s.enabled !== false ? "checked" : ""} />
                 <span class="adm-slider"></span>
               </label>
-              <button class="adm-btn adm-btn-outline" type="button" onclick="admEditCustomSection('${s.id}')">تعديل</button>
-              <button class="adm-btn adm-btn-danger" type="button" onclick="admDeleteCustomSection('${s.id}')">حذف</button>
+              <button class="adm-btn adm-btn-outline" type="button" data-action="edit" data-section-id="${window.escapePortalHtml(s.id)}">تعديل</button>
+              <button class="adm-btn adm-btn-danger" type="button" data-action="delete" data-section-id="${window.escapePortalHtml(s.id)}">حذف</button>
             </div>
           </div>
           <small style="color:var(--adm-muted);">${window.escapePortalHtml(s.body || "")}</small>
         </div>
       `).join("");
+      box.onclick = (event) => {
+        const button = event.target.closest("button[data-action][data-section-id]");
+        if (!button || !box.contains(button)) return;
+        const { action, sectionId } = button.dataset;
+        if (action === "edit") window.admEditCustomSection(sectionId);
+        if (action === "delete") window.admDeleteCustomSection(sectionId);
+      };
+      box.onchange = (event) => {
+        const input = event.target;
+        if (input.matches('input[data-action="toggle"][data-section-id]')) {
+          window.admToggleCustomSection(input.dataset.sectionId, input.checked);
+        }
+      };
     }
 
     function renderAdmComments() {
@@ -2223,16 +2284,24 @@
         <div class="adm-comment-card">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
             <strong>${window.escapePortalHtml(c.studentName || "زائر")} <small style="color:var(--adm-muted);">(${window.escapePortalHtml(c.component || "General")})</small></strong>
-            <span class="adm-badge ${c.status}">${c.status}</span>
+            <span class="adm-badge ${["pending", "approved", "rejected"].includes(c.status) ? c.status : "pending"}">${window.escapePortalHtml(c.status)}</span>
           </div>
           <p>${window.escapePortalHtml(c.text)}</p>
           <div class="adm-actions">
-            <button class="adm-btn adm-btn-ok" onclick="admUpdateComment('${c.id}', 'approved')">موافقة</button>
-            <button class="adm-btn adm-btn-outline" onclick="admUpdateComment('${c.id}', 'rejected')">رفض</button>
-            <button class="adm-btn adm-btn-danger" onclick="admDeleteComment('${c.id}')">حذف</button>
+            <button class="adm-btn adm-btn-ok" data-action="approve" data-comment-id="${window.escapePortalHtml(c.id)}">موافقة</button>
+            <button class="adm-btn adm-btn-outline" data-action="reject" data-comment-id="${window.escapePortalHtml(c.id)}">رفض</button>
+            <button class="adm-btn adm-btn-danger" data-action="delete" data-comment-id="${window.escapePortalHtml(c.id)}">حذف</button>
           </div>
         </div>
       `).join("");
+      list.onclick = (event) => {
+        const button = event.target.closest("button[data-action][data-comment-id]");
+        if (!button || !list.contains(button)) return;
+        const { action, commentId } = button.dataset;
+        if (action === "approve") window.admUpdateComment(commentId, "approved");
+        if (action === "reject") window.admUpdateComment(commentId, "rejected");
+        if (action === "delete") window.admDeleteComment(commentId);
+      };
     }
 
     // === Public Admin Panel Open/Close (never blocks camera on load!) ===
@@ -2564,11 +2633,21 @@
               : `<input class="adm-input" id="admAdminName${index}" value="${window.escapePortalHtml(admin.displayName)}" placeholder="اسم العرض" aria-label="اسم المشرف"><small style="display:block;direction:ltr;">${window.escapePortalHtml(admin.email)}</small>`}
           </div>
           ${admin.email === ROOT_ADMIN_EMAIL ? "" : `
-            <button class="adm-btn adm-btn-outline" type="button" onclick="admSaveAdminName('${window.escapePortalHtml(admin.email)}', ${index})">حفظ الاسم</button>
-            <button class="adm-btn adm-btn-danger" type="button" onclick="admDeleteAdmin('${window.escapePortalHtml(admin.email)}')">حذف</button>
+            <button class="adm-btn adm-btn-outline" type="button" data-action="save-name" data-email="${window.escapePortalHtml(admin.email)}" data-index="${index}">حفظ الاسم</button>
+            <button class="adm-btn adm-btn-danger" type="button" data-action="delete" data-email="${window.escapePortalHtml(admin.email)}">حذف</button>
           `}
         </div>
       `).join("");
+      list.onclick = (event) => {
+        const button = event.target.closest("button[data-action][data-email]");
+        if (!button || !list.contains(button)) return;
+        if (button.dataset.action === "save-name") {
+          window.admSaveAdminName(button.dataset.email, Number(button.dataset.index));
+        }
+        if (button.dataset.action === "delete") {
+          window.admDeleteAdmin(button.dataset.email);
+        }
+      };
     }
 
     window.admAddAdmin = async function() {

@@ -2,3 +2,7 @@ google-genai
 pillow
 python-dotenv
 pymupdf>=1.24,<2
+inference-sdk
+flask>=3.0,<4
+gunicorn>=23,<24
+Pillow>=13,<14

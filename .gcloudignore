@@ -1,0 +1,5 @@
+**
+!Dockerfile
+!.dockerignore
+!requirements.txt
+!roboflow_server.py

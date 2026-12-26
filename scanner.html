@@ -3,11 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ماسح قطع الحاسوب بالذكاء الاصطناعي - Teachable Machine</title>
-
-  <!-- مكتبات TensorFlow.js و Teachable Machine المجانية -->
-  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
+  <title>ماسح قطع الحاسوب بالذكاء الاصطناعي - Roboflow</title>
 
   <style>
     * {
@@ -147,6 +143,12 @@
       object-fit: cover;
     }
 
+    .camera-box .detection-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
     .camera-placeholder {
       text-align: center;
       color: #94a3b8;
@@ -201,6 +203,24 @@
       background: rgba(255, 255, 255, 0.1);
       border-radius: 999px;
       overflow: hidden;
+    }
+
+    .detections-list {
+      background: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: #cbd5e1;
+      font-size: 12.5px;
+      line-height: 1.7;
+    }
+
+    .detections-list p {
+      margin: 3px 0;
+    }
+
+    .detections-list .unmapped {
+      color: #fbbf24;
     }
 
     .conf-fill {
@@ -348,18 +368,14 @@
   </div>
 
   <div class="container">
-    <!-- إدخال رابط نموذج Teachable Machine -->
     <div class="setup-card">
-      <label for="modelUrlInput">رابط نموذج Teachable Machine (ينتهي بـ <code>/</code>):</label>
-      <div class="url-row">
-        <input id="modelUrlInput" class="url-input" type="url" placeholder="https://teachablemachine.withgoogle.com/models/[...]" />
-      </div>
+      <p id="serviceSetupMessage">يُحدّد التطبيق عنوان خدمة الكشف تلقائياً.</p>
     </div>
 
     <!-- عرض الكاميرا -->
     <div class="camera-box" id="cameraBox">
       <div class="camera-placeholder" id="cameraPlaceholder">
-        ألصق رابط النموذج بالأعلى ثم اضغط «تشغيل الكاميرا»
+        شغّل خدمة Roboflow ثم اضغط «تشغيل الكاميرا»
       </div>
       <span class="status-pill" id="statusPill">جاهز للبدء</span>
     </div>
@@ -373,12 +389,16 @@
     <!-- شريط نسبة الثقة -->
     <div class="confidence-box">
       <div class="conf-header">
-        <span id="detectedLabel">القطعة المكتشفة: —</span>
+        <span id="detectedLabel">القطع المكتشفة: —</span>
         <span id="confidenceText">0%</span>
       </div>
       <div class="conf-track">
         <div id="confidenceFill" class="conf-fill"></div>
       </div>
+    </div>
+
+    <div id="detectionsList" class="detections-list" aria-live="polite">
+      ستظهر هنا جميع نتائج النموذج.
     </div>
 
     <!-- بطاقة الشرح الهندسي الكامل -->
@@ -401,7 +421,7 @@
         <ul id="infoMemory" class="specs-list"></ul>
       </div>
 
-      <button class="btn btn-success" style="width:100%; margin-top:12px;" onclick="openQuiz()">اختبار قصير حول هذه القطعة</button>
+      <button id="quizButton" class="btn btn-success" style="width:100%; margin-top:12px;" onclick="openQuiz()">اختبار قصير حول هذه القطعة</button>
     </div>
   </div>
 
@@ -417,13 +437,31 @@
   </div>
 
   <script>
-    // ضع رابط نموذجك هنا بشكل دائم بعد التدريب (اختياري؛ يمكن أيضاً لصقه في المربع أعلى الصفحة)
-    const DEFAULT_MODEL_URL = "";
+    const PRODUCTION_API_BASE_URL = "https://REPLACE_AFTER_CLOUD_RUN_DEPLOY";
+    const LOCAL_API_BASE_URL = "http://127.0.0.1:5000";
+    const IS_LOCAL_DEVELOPMENT = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+    const API_BASE_URL = IS_LOCAL_DEVELOPMENT
+      ? LOCAL_API_BASE_URL
+      : PRODUCTION_API_BASE_URL;
+    const API_URL_PLACEHOLDER = "REPLACE_AFTER_CLOUD_RUN_DEPLOY";
+    const API_URL_NOT_CONFIGURED =
+      !IS_LOCAL_DEVELOPMENT && API_BASE_URL.includes(API_URL_PLACEHOLDER);
+    const DETECTION_INTERVAL_MS = 3000;
+    const MAX_FRAME_WIDTH = 512;
 
-    // حد الثقة الأدنى لإظهار الشرح (0.85 = 85%)
+    if (API_URL_NOT_CONFIGURED) {
+      document.getElementById("serviceSetupMessage").textContent =
+        "الخدمة غير مفعلة بعد. انشر خادم Cloud Run وعيّن عنوانه في إعدادات الماسح.";
+      document.getElementById("statusPill").textContent = "الخدمة غير مفعلة بعد";
+      document.getElementById("detectionsList").textContent =
+        "لم تُفتح الكاميرا ولم يُرسل أي طلب؛ عنوان خدمة الإنتاج لم يُضبط بعد.";
+      document.getElementById("startBtn").disabled = true;
+    }
+
+    // حد الثقة الأدنى لإظهار بطاقة الشرح؛ تعرض قائمة النتائج جميع التنبؤات.
     const CONFIDENCE_THRESHOLD = 0.85;
 
-    // قاعدة الشروحات الهندسية المطابقة لأسماء الفئات (Classes) في Teachable Machine
+    // الشروحات الهندسية للفئات التي يستطيع الماسح عرضها.
     const COMPONENTS_DATA = {
       CPU: {
         name: "وحدة المعالجة المركزية (CPU)",
@@ -545,47 +583,87 @@
             answer: 0
           }
         ]
+      },
+      GPU: {
+        name: "معالج الرسوميات (GPU)",
+        description: "ينفذ المعالجة المتوازية للرسوم والصور والحسابات المتخصصة، وقد يكون مدمجاً في المعالج أو بطاقة منفصلة.",
+        architecture: [
+          "تضم البطاقة معالجاً رسومياً وذاكرة فيديو VRAM ودوائر تنظيم الطاقة والتبريد.",
+          "تتصل البطاقة المنفصلة باللوحة الأم غالباً عبر PCI Express."
+        ],
+        gates: [
+          "تحتوي الشريحة على وحدات حسابية متوازية ودوائر تحكم وذاكرة مبنية من ترانزستورات."
+        ],
+        memoryBuild: [
+          "تستخدم البطاقات المنفصلة عادةً ذاكرة GDDR أو HBM، وتفقد محتواها عند انقطاع الطاقة."
+        ]
+      },
+      HDD: {
+        name: "القرص الصلب الميكانيكي (HDD)",
+        description: "وسيط تخزين دائم يسجل البيانات مغناطيسياً على أطباق دوارة.",
+        architecture: [
+          "أطباق مغناطيسية ومحور دوران ورؤوس قراءة وكتابة متحركة ومتحكم إلكتروني."
+        ],
+        gates: [
+          "يعالج المتحكم أوامر القراءة والكتابة وتصحيح أخطاء البيانات."
+        ],
+        memoryBuild: [
+          "تمثل البيانات بتغير اتجاه المجالات المغناطيسية على سطح الأطباق."
+        ]
+      },
+      SSD: {
+        name: "قرص الحالة الصلبة (SSD)",
+        description: "وحدة تخزين دائمة تعتمد على ذاكرة NAND Flash ولا تحتوي على أجزاء ميكانيكية متحركة.",
+        architecture: [
+          "شرائح NAND Flash ومتحكم يدير القراءة والكتابة، وقد تتضمن ذاكرة DRAM مؤقتة."
+        ],
+        gates: [
+          "يعالج المتحكم تصحيح الأخطاء وتوزيع الكتابة وترجمة العناوين."
+        ],
+        memoryBuild: [
+          "تخزن خلايا NAND الشحنة للحفاظ على البيانات بعد فصل الطاقة."
+        ]
+      },
+      Keyboard: {
+        name: "لوحة المفاتيح (Keyboard)",
+        description: "وحدة إدخال ترسل رموز المفاتيح إلى الحاسوب عبر متحكم وواجهة مثل USB أو Bluetooth.",
+        architecture: [
+          "مفاتيح مرتبة في مصفوفة، ومتحكم يمسح الصفوف والأعمدة ويرسل أحداث الضغط."
+        ],
+        gates: [
+          "تعالج دوائر المتحكم إشارات المفاتيح وتحولها إلى بيانات رقمية."
+        ],
+        memoryBuild: [
+          "لا تخزن لوحة المفاتيح المعتادة ملفات المستخدم؛ وقد تحتوي على ذاكرة صغيرة للإعدادات."
+        ]
+      },
+      Mouse: {
+        name: "الفأرة (Mouse)",
+        description: "وحدة إدخال تتبع الحركة والنقرات وترسلها للحاسوب عبر USB أو Bluetooth.",
+        architecture: [
+          "مستشعر بصري ومتحكم وأزرار وعجلة تمرير، وقد تتضمن اتصالاً لاسلكياً."
+        ],
+        gates: [
+          "يحوّل المتحكم قراءات المستشعر وحالات الأزرار إلى تقارير إدخال رقمية."
+        ],
+        memoryBuild: [
+          "لا تخزن الفأرة المعتادة بيانات المستخدم؛ وقد تحتفظ بذاكرة صغيرة للإعدادات."
+        ]
       }
     };
 
-    let model = null;
     let videoStream = null;
     let videoEl = null;
+    let overlayCanvas = null;
     let isRunning = false;
     let activeKey = null;
-    let rafId = null;
-
-    const urlInput = document.getElementById("modelUrlInput");
-    const savedUrl = localStorage.getItem("tm_model_url") || DEFAULT_MODEL_URL;
-    if (savedUrl) urlInput.value = savedUrl;
-
-    function normalizeModelUrl(raw) {
-      let clean = raw.trim();
-      if (!clean) return "";
-      if (!clean.endsWith("/")) clean += "/";
-      return clean;
-    }
-
-    // مطابقة اسم الفئة من Teachable Machine حتى لو اختلفت حالة الأحرف أو المسافات
-    function resolveComponentKey(className) {
-      const normalized = className.toLowerCase().trim();
-      if (normalized.includes("background") || normalized.includes("خلفية")) return null;
-      if (normalized.includes("cpu")) return "CPU";
-      if (normalized.includes("ram")) return "RAM";
-      if (normalized.includes("rom") || normalized.includes("bios")) return "ROM";
-      if (normalized.includes("motherboard") || normalized.includes("mobo") || normalized.includes("اللوحة")) return "Motherboard";
-      if (normalized.includes("storage") || normalized.includes("ssd") || normalized.includes("hdd")) return "Storage";
-      return null;
-    }
+    let detectionTimer = null;
+    let apiBaseUrl = "";
 
     async function startScanner() {
-      const baseUrl = normalizeModelUrl(urlInput.value);
-      if (!baseUrl) {
-        alert("يرجى لصق رابط نموذج Teachable Machine أولاً.");
-        return;
-      }
+      if (API_URL_NOT_CONFIGURED) return;
 
-      localStorage.setItem("tm_model_url", baseUrl);
+      apiBaseUrl = API_BASE_URL;
 
       const startBtn = document.getElementById("startBtn");
       const stopBtn = document.getElementById("stopBtn");
@@ -594,11 +672,18 @@
       const placeholder = document.getElementById("cameraPlaceholder");
 
       startBtn.disabled = true;
-      statusPill.textContent = "جاري تحميل النموذج...";
+      statusPill.textContent = "جارٍ الاتصال بخدمة الكشف...";
       statusPill.classList.remove("detected");
 
       try {
-        model = await tmImage.load(baseUrl + "model.json", baseUrl + "metadata.json");
+        const healthResponse = await fetch(`${apiBaseUrl}/api/health`);
+        if (!healthResponse.ok) {
+          throw new Error(`تعذّر الاتصال بالخدمة (${healthResponse.status}).`);
+        }
+        const health = await healthResponse.json();
+        if (!health.inference_configured) {
+          throw new Error("مفتاح Roboflow غير مهيّأ في بيئة الخادم.");
+        }
 
         videoStream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: "environment" },
@@ -612,74 +697,188 @@
         await videoEl.play();
 
         if (placeholder) placeholder.style.display = "none";
-        const oldVideo = cameraBox.querySelector("video");
-        if (oldVideo) oldVideo.remove();
         cameraBox.insertBefore(videoEl, statusPill);
+        overlayCanvas = document.createElement("canvas");
+        overlayCanvas.className = "detection-overlay";
+        cameraBox.insertBefore(overlayCanvas, statusPill);
 
         isRunning = true;
         stopBtn.disabled = false;
-        statusPill.textContent = "وجّه الكاميرا نحو قطعة حاسوب";
+        statusPill.textContent = "وجّه الكاميرا نحو قطع الحاسوب";
         loop();
       } catch (err) {
         console.error(err);
-        alert("تعذر تشغيل النموذج أو الكاميرا. تأكد من صحة رابط النموذج (ينتهي بـ /) ومن منح إذن الكاميرا في المتصفح.");
+        if (videoStream) {
+          videoStream.getTracks().forEach((track) => track.stop());
+          videoStream = null;
+        }
+        if (videoEl) {
+          videoEl.remove();
+          videoEl = null;
+        }
+        if (overlayCanvas) {
+          overlayCanvas.remove();
+          overlayCanvas = null;
+        }
+        apiBaseUrl = "";
+        alert(`تعذّر تشغيل الماسح: ${err.message}`);
         startBtn.disabled = false;
         statusPill.textContent = "خطأ في التشغيل";
       }
     }
 
     async function loop() {
-      if (!isRunning || !model || !videoEl) return;
-      await predict();
-      rafId = requestAnimationFrame(loop);
+      if (!isRunning || !videoEl) return;
+      let nextDelay = DETECTION_INTERVAL_MS;
+      try {
+        await predict();
+      } catch (err) {
+        console.error(err);
+        document.getElementById("statusPill").textContent = "تعذّر الاتصال بخدمة الكشف";
+        document.getElementById("detectionsList").textContent = err.message;
+        nextDelay = 5000;
+      }
+      if (isRunning) detectionTimer = setTimeout(loop, nextDelay);
     }
 
     async function predict() {
-      const predictions = await model.predict(videoEl);
-      let best = predictions[0];
-      for (const p of predictions) {
-        if (p.probability > best.probability) best = p;
-      }
+      if (!videoEl.videoWidth || !videoEl.videoHeight) return;
+      const captureCanvas = document.createElement("canvas");
+      const scale = Math.min(1, MAX_FRAME_WIDTH / videoEl.videoWidth);
+      captureCanvas.width = Math.round(videoEl.videoWidth * scale);
+      captureCanvas.height = Math.round(videoEl.videoHeight * scale);
+      const captureContext = captureCanvas.getContext("2d");
+      if (!captureContext) throw new Error("تعذّر تجهيز صورة الكاميرا.");
+      captureContext.drawImage(videoEl, 0, 0, captureCanvas.width, captureCanvas.height);
 
-      const percent = Math.round(best.probability * 100);
+      const imageBlob = await new Promise((resolve) => {
+        captureCanvas.toBlob(resolve, "image/jpeg", 0.72);
+      });
+      if (!imageBlob) throw new Error("تعذّر تجهيز إطار الكاميرا للإرسال.");
+
+      const formData = new FormData();
+      formData.append("image", imageBlob, "camera-frame.jpg");
+      const response = await fetch(`${apiBaseUrl}/api/detect`, {
+        method: "POST",
+        body: formData
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        throw new Error(result.error || `فشل الكشف (${response.status}).`);
+      }
+      showResults(result);
+    }
+
+    function showResults(result) {
+      const predictions = Array.isArray(result.predictions) ? result.predictions : [];
       const detectedLabel = document.getElementById("detectedLabel");
       const confidenceText = document.getElementById("confidenceText");
       const confidenceFill = document.getElementById("confidenceFill");
       const statusPill = document.getElementById("statusPill");
+      const detectionsList = document.getElementById("detectionsList");
+      const confidenceOf = (prediction) =>
+        typeof prediction.confidence === "number" ? prediction.confidence : -1;
+      const best = predictions.reduce(
+        (current, prediction) =>
+          confidenceOf(prediction) > confidenceOf(current) ? prediction : current,
+        predictions[0]
+      );
 
-      detectedLabel.textContent = `التعرّف الحالي: ${best.className}`;
+      detectedLabel.textContent = `القطع المكتشفة: ${predictions.length}`;
+      const percent = Math.round(Math.max(0, best ? confidenceOf(best) : 0) * 100);
       confidenceText.textContent = `${percent}%`;
       confidenceFill.style.width = `${percent}%`;
+      drawDetections(predictions);
 
-      const compKey = resolveComponentKey(best.className);
-      if (compKey && best.probability >= CONFIDENCE_THRESHOLD) {
+      detectionsList.replaceChildren();
+      if (!predictions.length) {
+        detectionsList.textContent = "لم يرصد النموذج أي قطعة في هذا الإطار.";
+      } else {
+        predictions.forEach((prediction) => {
+          const row = document.createElement("p");
+          const label = prediction.componentKey
+            ? `${prediction.className} (${prediction.componentKey})`
+            : `${prediction.className} (فئة غير مضافة لقاعدة الشروحات)`;
+          const score = confidenceOf(prediction);
+          row.textContent = `${label} — ${score >= 0 ? `${Math.round(score * 100)}%` : "الثقة غير متاحة"}`;
+          if (!prediction.componentKey) row.classList.add("unmapped");
+          detectionsList.appendChild(row);
+        });
+      }
+
+      const unmapped = Array.isArray(result.unmappedClasses) ? result.unmappedClasses : [];
+      if (unmapped.length) {
+        const warning = document.createElement("p");
+        warning.className = "unmapped";
+        warning.textContent = `أسماء تحتاج مطابقة: ${unmapped.join("، ")}`;
+        detectionsList.appendChild(warning);
+      }
+
+      const bestKnown = predictions
+        .filter((prediction) =>
+          prediction.componentKey &&
+          COMPONENTS_DATA[prediction.componentKey] &&
+          confidenceOf(prediction) >= CONFIDENCE_THRESHOLD
+        )
+        .sort((left, right) => confidenceOf(right) - confidenceOf(left))[0];
+
+      if (bestKnown) {
         confidenceFill.style.background = "#22c55e";
-        statusPill.textContent = `تم رصد: ${compKey}`;
+        statusPill.textContent = `رُصد ${predictions.length} عنصر/عناصر`;
         statusPill.classList.add("detected");
-        if (activeKey !== compKey) {
-          activeKey = compKey;
-          renderInfoCard(compKey);
+        if (activeKey !== bestKnown.componentKey) {
+          activeKey = bestKnown.componentKey;
+          renderInfoCard(activeKey);
         }
       } else {
         confidenceFill.style.background = "#38bdf8";
-        statusPill.textContent = "وجّه الكاميرا بوضوح نحو القطعة";
+        statusPill.textContent = predictions.length
+          ? "النتائج ظاهرة؛ وجّه الكاميرا بوضوح لشرح أدق"
+          : "لم يرصد النموذج قطعاً";
         statusPill.classList.remove("detected");
+        activeKey = null;
+        document.getElementById("infoCard").classList.remove("visible");
       }
+    }
+
+    function drawDetections(predictions) {
+      if (!overlayCanvas || !videoEl) return;
+      const scale = Math.min(1, MAX_FRAME_WIDTH / videoEl.videoWidth);
+      overlayCanvas.width = Math.round(videoEl.videoWidth * scale);
+      overlayCanvas.height = Math.round(videoEl.videoHeight * scale);
+      const context = overlayCanvas.getContext("2d");
+      if (!context) return;
+
+      context.lineWidth = Math.max(2, overlayCanvas.width / 320);
+      context.font = `${Math.max(14, overlayCanvas.width / 35)}px system-ui`;
+      predictions.forEach((prediction) => {
+        const { x, y, width, height } = prediction;
+        if (![x, y, width, height].every(Number.isFinite)) return;
+        const left = x - width / 2;
+        const top = y - height / 2;
+        context.strokeStyle = prediction.componentKey ? "#22c55e" : "#f59e0b";
+        context.strokeRect(left, top, width, height);
+        context.fillStyle = context.strokeStyle;
+        context.fillText(prediction.componentKey || prediction.className, left, Math.max(18, top - 5));
+      });
     }
 
     function renderInfoCard(key) {
       const item = COMPONENTS_DATA[key];
+      if (!item) return;
       document.getElementById("infoTitle").textContent = item.name;
       document.getElementById("infoDesc").textContent = item.description;
       document.getElementById("infoArch").innerHTML = item.architecture.map((s) => `<li>${s}</li>`).join("");
       document.getElementById("infoGates").innerHTML = item.gates.map((s) => `<li>${s}</li>`).join("");
       document.getElementById("infoMemory").innerHTML = item.memoryBuild.map((s) => `<li>${s}</li>`).join("");
+      document.getElementById("quizButton").style.display = item.quiz ? "block" : "none";
       document.getElementById("infoCard").classList.add("visible");
     }
 
     function stopScanner() {
       isRunning = false;
-      if (rafId) cancelAnimationFrame(rafId);
+      if (detectionTimer) clearTimeout(detectionTimer);
+      detectionTimer = null;
       if (videoStream) {
         videoStream.getTracks().forEach((t) => t.stop());
         videoStream = null;
@@ -688,17 +887,26 @@
         videoEl.remove();
         videoEl = null;
       }
+      if (overlayCanvas) {
+        overlayCanvas.remove();
+        overlayCanvas = null;
+      }
       const placeholder = document.getElementById("cameraPlaceholder");
       if (placeholder) placeholder.style.display = "block";
       document.getElementById("startBtn").disabled = false;
       document.getElementById("stopBtn").disabled = true;
       document.getElementById("statusPill").textContent = "متوقف";
       document.getElementById("statusPill").classList.remove("detected");
+      document.getElementById("detectionsList").textContent = "تم إيقاف الكشف.";
+      document.getElementById("infoCard").classList.remove("visible");
+      activeKey = null;
+      apiBaseUrl = "";
     }
 
     function openQuiz() {
       if (!activeKey) return;
       const item = COMPONENTS_DATA[activeKey];
+      if (!item.quiz || !item.quiz.length) return;
       const q = item.quiz[0];
       document.getElementById("quizTitle").textContent = `اختبار: ${item.name}`;
       document.getElementById("quizBody").innerHTML = `
