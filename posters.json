@@ -1,0 +1,300 @@
+{
+  "version": 1,
+  "posters": [
+    {
+      "id": "computer-hardware-basics",
+      "name": "مكونات الحاسوب الأساسية – كلية البوليتكنك الحويجة",
+      "enabled": true,
+      "targetFile": "./targets.mind",
+      "description": "بوستر تعليمي لمكونات الحاسوب الأساسية.",
+      "images": [
+        {
+          "targetIndex": 0,
+          "name": "المعالج (CPU)",
+          "description": "العقل المدبر للحاسوب؛ ينفّذ التعليمات والعمليات الحسابية والمنطقية ويدير عمل جميع المكونات الأخرى.",
+          "image": "./assets/components/cpu.png",
+          "model": null
+        },
+        {
+          "targetIndex": 1,
+          "name": "الذاكرة العشوائية (RAM)",
+          "description": "ذاكرة مؤقتة عالية السرعة تخزّن البيانات والبرامج قيد التشغيل حالياً، وتُفقد محتوياتها عند إطفاء الجهاز.",
+          "image": "./assets/components/ram.png",
+          "model": null
+        },
+        {
+          "targetIndex": 2,
+          "name": "ذاكرة القراءة فقط (ROM)",
+          "description": "ذاكرة غير متطايرة تحتفظ بالتعليمات الأساسية لإقلاع الحاسوب (BIOS) ولا تفقد بياناتها عند انقطاع الكهرباء.",
+          "image": "./assets/components/rom.png",
+          "model": null
+        },
+        {
+          "targetIndex": 3,
+          "name": "اللوحة الأم (Motherboard)",
+          "description": "اللوحة الرئيسية التي تربط المعالج والذاكرة ووحدة التخزين وبقية القطع وتنظّم تبادل البيانات والطاقة بينها.",
+          "image": "./assets/components/motherboard.png",
+          "model": null
+        },
+        {
+          "targetIndex": 4,
+          "name": "وحدة التخزين (SSD)",
+          "description": "وحدة تخزين دائمة سريعة تعتمد على الذاكرة الوميضية لتشغيل النظام وحفظ الملفات والبرامج بسرعة عالية.",
+          "image": "./assets/components/ssd.png",
+          "model": null
+        }
+      ]
+    },
+    {
+      "id": "combined-poster-targets-test",
+      "name": "أهداف بوسترات متعددة (وضع الاختبار)",
+      "enabled": true,
+      "targetFile": "./targets-new.mind",
+      "description": "مسار اختبار لملف targets-new.mind المجمّع؛ حدّث كل فهرس بعد مطابقة الهدف الحقيقي.",
+      "mappingComplete": false,
+      "images": [
+        {
+          "targetIndex": 0,
+          "name": "إنترنت الأشياء",
+          "description": "يوضّح مفهوم ربط الأجهزة اليومية الذكية (مثل التلفاز والغسالة والثلاجة والمكنسة الروبوتية والمايكرويف) عبر الإنترنت لتبادل البيانات والتحكم فيها عن بُعد.",
+          "image": null,
+          "model": null
+        },
+        {
+          "targetIndex": 1,
+          "name": "جداول الحقيقة",
+          "description": "يعرض جداول الحقيقة للبوابات المنطقية الأساسية (NOT، AND، OR، NAND، NOR) موضّحاً قيمة المخرج (Y) لكل الاحتمالات الممكنة للمدخلات (A و B).",
+          "image": null,
+          "model": null
+        },
+        {
+          "targetIndex": 2,
+          "name": "هدف رقم 2",
+          "description": "نص مؤقت — targetIndex 2. سجّل المطابقة والشرح النهائيين بعد الاختبار.",
+          "image": null,
+          "model": null
+        },
+        {
+          "targetIndex": 3,
+          "name": "هدف رقم 3",
+          "description": "نص مؤقت — targetIndex 3. سجّل المطابقة والشرح النهائيين بعد الاختبار.",
+          "image": null,
+          "model": null
+        },
+        {
+          "targetIndex": 4,
+          "name": "هدف رقم 4",
+          "description": "نص مؤقت — targetIndex 4. سجّل المطابقة والشرح النهائيين بعد الاختبار.",
+          "image": null,
+          "model": null
+        },
+        {
+          "targetIndex": 5,
+          "name": "هدف رقم 5",
+          "description": "نص مؤقت — targetIndex 5. سجّل المطابقة والشرح النهائيين بعد الاختبار.",
+          "image": null,
+          "model": null
+        },
+        {
+          "targetIndex": 6,
+          "name": "هدف رقم 6",
+          "description": "نص مؤقت — targetIndex 6. سجّل المطابقة والشرح النهائيين بعد الاختبار.",
+          "image": null,
+          "model": null
+        },
+        {
+          "targetIndex": 7,
+          "name": "هدف رقم 7",
+          "description": "نص مؤقت — targetIndex 7. سجّل المطابقة والشرح النهائيين بعد الاختبار.",
+          "image": null,
+          "model": null
+        },
+        {
+          "targetIndex": 8,
+          "name": "هدف رقم 8",
+          "description": "نص مؤقت — targetIndex 8. سجّل المطابقة والشرح النهائيين بعد الاختبار.",
+          "image": null,
+          "model": null
+        },
+        {
+          "targetIndex": 9,
+          "name": "هدف رقم 9",
+          "description": "نص مؤقت — targetIndex 9. سجّل المطابقة والشرح النهائيين بعد الاختبار.",
+          "image": null,
+          "model": null
+        },
+        {
+          "targetIndex": 10,
+          "name": "هدف رقم 10",
+          "description": "نص مؤقت — targetIndex 10. سجّل المطابقة والشرح النهائيين بعد الاختبار.",
+          "image": null,
+          "model": null
+        },
+        {
+          "targetIndex": 11,
+          "name": "هدف رقم 11",
+          "description": "نص مؤقت — targetIndex 11. سجّل المطابقة والشرح النهائيين بعد الاختبار.",
+          "image": null,
+          "model": null
+        },
+        {
+          "targetIndex": 12,
+          "name": "هدف رقم 12",
+          "description": "نص مؤقت — targetIndex 12. سجّل المطابقة والشرح النهائيين بعد الاختبار.",
+          "image": null,
+          "model": null
+        },
+        {
+          "targetIndex": 13,
+          "name": "هدف رقم 13",
+          "description": "نص مؤقت — targetIndex 13. سجّل المطابقة والشرح النهائيين بعد الاختبار.",
+          "image": null,
+          "model": null
+        },
+        {
+          "targetIndex": 14,
+          "name": "هدف رقم 14",
+          "description": "نص مؤقت — targetIndex 14. سجّل المطابقة والشرح النهائيين بعد الاختبار.",
+          "image": null,
+          "model": null
+        },
+        {
+          "targetIndex": 15,
+          "name": "هدف رقم 15",
+          "description": "نص مؤقت — targetIndex 15. سجّل المطابقة والشرح النهائيين بعد الاختبار.",
+          "image": null,
+          "model": null
+        },
+        {
+          "targetIndex": 16,
+          "name": "هدف رقم 16",
+          "description": "نص مؤقت — targetIndex 16. سجّل المطابقة والشرح النهائيين بعد الاختبار.",
+          "image": null,
+          "model": null
+        },
+        {
+          "targetIndex": 17,
+          "name": "هدف رقم 17",
+          "description": "نص مؤقت — targetIndex 17. سجّل المطابقة والشرح النهائيين بعد الاختبار.",
+          "image": null,
+          "model": null
+        },
+        {
+          "targetIndex": 18,
+          "name": "هدف رقم 18",
+          "description": "نص مؤقت — targetIndex 18. سجّل المطابقة والشرح النهائيين بعد الاختبار.",
+          "image": null,
+          "model": null
+        },
+        {
+          "targetIndex": 19,
+          "name": "هدف رقم 19",
+          "description": "نص مؤقت — targetIndex 19. سجّل المطابقة والشرح النهائيين بعد الاختبار.",
+          "image": null,
+          "model": null
+        },
+        {
+          "targetIndex": 20,
+          "name": "هدف رقم 20",
+          "description": "نص مؤقت — targetIndex 20. سجّل المطابقة والشرح النهائيين بعد الاختبار.",
+          "image": null,
+          "model": null
+        },
+        {
+          "targetIndex": 21,
+          "name": "هدف رقم 21",
+          "description": "نص مؤقت — targetIndex 21. سجّل المطابقة والشرح النهائيين بعد الاختبار.",
+          "image": null,
+          "model": null
+        },
+        {
+          "targetIndex": 22,
+          "name": "هدف رقم 22",
+          "description": "نص مؤقت — targetIndex 22. سجّل المطابقة والشرح النهائيين بعد الاختبار.",
+          "image": null,
+          "model": null
+        }
+      ]
+    },
+    {
+      "id": "vision-mission-goals",
+      "name": "الرؤية والرسالة والأهداف – قسم تقنيات الشبكات وبرمجيات الحاسوب",
+      "enabled": false,
+      "targetFile": null,
+      "description": "يعرض رؤية القسم في الريادة بتكنولوجيا المعلومات وشبكات الحاسوب، ورسالته في تقديم تعليم متميز وفق المعايير الدولية، وأهدافه في إعداد كوادر مؤهلة وتشجيع البحث العلمي وخدمة المجتمع.",
+      "images": []
+    },
+    {
+      "id": "internet-of-things",
+      "name": "إنترنت الأشياء (Internet of Things – IoT)",
+      "enabled": false,
+      "targetFile": null,
+      "description": "يوضّح مفهوم ربط الأجهزة اليومية الذكية (مثل التلفاز والغسالة والثلاجة والمكنسة الروبوتية والمايكرويف) عبر الإنترنت لتبادل البيانات والتحكم فيها عن بُعد.",
+      "images": []
+    },
+    {
+      "id": "programming-icons",
+      "name": "علامات البرمجيات (Programming Icons)",
+      "enabled": false,
+      "targetFile": null,
+      "description": "دليل بصري لأبرز الرموز والمفاهيم الأساسية في البرمجة والشبكات مثل المواقع الإلكترونية، الشيفرة البرمجية، قواعد البيانات، المخطط الانسيابي، الحوسبة السحابية، الموجّهات (Router)، وحماية الملفات.",
+      "images": []
+    },
+    {
+      "id": "devices-33-icons",
+      "name": "مكونات تقنية (Devices – 33 Icons)",
+      "enabled": false,
+      "targetFile": null,
+      "description": "يعرض 33 رمزاً لأجهزة وملحقات تقنية حديثة مثل الحاسوب المحمول، الخادم (Server)، الطابعة، الماسح الضوئي، الكابلات والوصلات (USB/HDMI)، والهواتف الذكية والأجهزة اللوحية.",
+      "images": []
+    },
+    {
+      "id": "computer-system",
+      "name": "نظام الحاسوب (A Computer System)",
+      "enabled": false,
+      "targetFile": null,
+      "description": "مخطط تعليمي يشرح تكامل وحدات الإدخال (لوحة المفاتيح، الفأرة، الماسح الضوئي، الكاميرا)، ووحدة المعالجة (Base Unit)، ووحدات الإخراج (الشاشة، السماعات، الطابعة)، والتخزين (الأقراص الضوئية، الفلاش USB).",
+      "images": []
+    },
+    {
+      "id": "digital-multimeter",
+      "name": "جهاز الأفوميتر الرقمي (Digital Multimeter)",
+      "enabled": false,
+      "targetFile": null,
+      "description": "يوضّح استخدامات جهاز القياس الرقمي ووظائف منافذه وأوضاعه لقياس الجهد المستمر والمتناوب (V)، التيار (A)، المقاومة (Ω)، التردد (Hz)، السعة، والقدرة الكهربائية، بالإضافة إلى اختبار التوصيل الصوتي.",
+      "images": []
+    },
+    {
+      "id": "computer-hardware-and-software",
+      "name": "مكونات الحاسب (البرمجية والمادية)",
+      "enabled": false,
+      "targetFile": null,
+      "description": "يقسّم مكونات الحاسوب إلى قسمين رئيسيين: البرمجية (البرامج والتعليمات) والمادية (اللوحة الحاضنة بوحدات المعالجة والذاكرة والمواجهة، وملحقات الحاسوب من وحدات إدخال وإخراج وتخزين دائم).",
+      "images": []
+    },
+    {
+      "id": "computer-components-internal-external",
+      "name": "مكونات الحاسوب (المخطط الداخلي والخارجي)",
+      "enabled": false,
+      "targetFile": null,
+      "description": "مخطط يربط القطع الأساسية داخل صندوق الحاسوب (Motherboard، CPU، CPU Cooler، RAM، SSD، HDD، PSU، Expansion Cards) مع الملحقات الخارجية (Monitor، Keyboard، Mouse، Speakers).",
+      "images": []
+    },
+    {
+      "id": "wireless-technology",
+      "name": "التقنية اللاسلكية (Wireless Technology Infographic)",
+      "enabled": false,
+      "targetFile": null,
+      "description": "يوضّح منظومة الاتصالات اللاسلكية وشبكات Wi-Fi وبيانات الهاتف (4G) والأقمار الصناعية والموجات الراديوية والاستشعار والدفع والطباعة والأجهزة اللاسلكية المرتبطة بالبرج الرئيسي.",
+      "images": []
+    },
+    {
+      "id": "truth-tables",
+      "name": "جداول الحقيقة (Truth Tables)",
+      "enabled": false,
+      "targetFile": null,
+      "description": "يعرض جداول الحقيقة للبوابات المنطقية الأساسية (NOT، AND، OR، NAND، NOR) موضّحاً قيمة المخرج (Y) لكل الاحتمالات الممكنة للمدخلات (A و B).",
+      "images": []
+    }
+  ]
+}

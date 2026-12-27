@@ -176,6 +176,18 @@
       text-decoration: none;
     }
 
+    .primary-scan-btn {
+      border-color: #d4af37;
+      background: linear-gradient(105deg, #d4af37, #f0d678);
+      color: #071326;
+      font-weight: 800;
+    }
+
+    .primary-scan-btn .nav-badge {
+      background: #071326;
+      color: #f0d678;
+    }
+
     .nav-badge {
       font-size: 10.5px;
       padding: 2px 8px;
@@ -207,23 +219,109 @@
       top: 14px;
       left: 12px;
       right: 12px;
-      max-width: 420px;
+      max-width: 560px;
       margin: 0 auto;
       background: rgba(15, 23, 42, 0.82);
-      border: 1px solid rgba(245, 158, 11, 0.45);
-      color: #fbbf24;
+      border: 1px solid rgba(212, 175, 55, 0.55);
+      color: #f0d678;
       padding: 8px 14px;
-      border-radius: 999px;
+      border-radius: 14px;
       font-size: 12.5px;
       font-weight: 600;
       text-align: center;
       z-index: 60;
       backdrop-filter: blur(6px);
+      display: grid;
+      gap: 7px;
     }
 
     #scan-guide.detected {
       border-color: rgba(34, 197, 94, 0.55);
       color: #4ade80;
+    }
+
+    #posterSelector {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      border-radius: 9px;
+      background: #0b1d3a;
+      color: #fff;
+      font: inherit;
+    }
+
+    .poster-catalog {
+      color: #e2e8f0;
+      text-align: right;
+      font-size: 12px;
+    }
+
+    .poster-catalog summary { cursor: pointer; }
+
+    #posterStatusList {
+      max-height: 34vh;
+      margin-top: 6px;
+      overflow-y: auto;
+      padding-inline-start: 20px;
+      font-weight: 400;
+      line-height: 1.6;
+    }
+
+    #posterStatusList li { margin: 5px 0; }
+    #posterStatusList .poster-ready { color: #86efac; }
+    #posterStatusList .poster-pending { color: #cbd5e1; }
+
+    .scanner-loader {
+      position: absolute;
+      z-index: 90;
+      top: 50%;
+      left: 50%;
+      width: min(440px, calc(100% - 32px));
+      padding: 18px;
+      transform: translate(-50%, -50%);
+      border: 1px solid rgba(212, 175, 55, 0.55);
+      border-radius: 16px;
+      background: rgba(7, 19, 38, 0.96);
+      color: #f8fafc;
+      text-align: center;
+      box-shadow: 0 16px 42px rgba(0, 0, 0, 0.48);
+    }
+
+    .scanner-loader[hidden] { display: none; }
+
+    .scan-progress {
+      height: 7px;
+      margin: 13px 0 8px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .scan-progress-bar {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #d4af37, #f0d678);
+      transition: width 180ms ease;
+    }
+
+    .scan-error {
+      margin-top: 10px;
+      color: #fecaca;
+      font-weight: 500;
+      line-height: 1.65;
+    }
+
+    .scan-retry {
+      margin-top: 12px;
+      padding: 8px 14px;
+      border: 1px solid #f0d678;
+      border-radius: 9px;
+      background: #d4af37;
+      color: #071326;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     /* بطاقة الوصف الفورية فوق الكاميرا */
@@ -234,8 +332,8 @@
       right: 12px;
       max-width: 480px;
       margin: 0 auto;
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: rgba(7, 19, 38, 0.94);
+      border: 1px solid rgba(212, 175, 55, 0.55);
       border-radius: 18px;
       padding: 14px;
       z-index: 70;
@@ -244,13 +342,49 @@
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
     }
 
+    .live-card-main {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .live-card-image {
+      display: none;
+      width: 76px;
+      height: 76px;
+      flex: 0 0 76px;
+      object-fit: contain;
+      background: transparent;
+      filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.45));
+      animation: detected-image-in 420ms ease-out both;
+    }
+
+    .live-card-image.visible { display: block; }
+
+    .live-card-dismiss {
+      align-self: flex-start;
+      flex: 0 0 auto;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      border-radius: 8px;
+      padding: 5px 8px;
+      background: rgba(212, 175, 55, 0.12);
+      color: #f0d678;
+      cursor: pointer;
+    }
+
+    @keyframes detected-image-in {
+      from { opacity: 0; transform: translateY(8px) scale(0.94); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
     .live-card.visible {
       display: block;
     }
 
     .live-card h3 {
       font-size: 15.5px;
-      color: #38bdf8;
+      color: #f0d678;
       margin-bottom: 5px;
     }
 
@@ -265,6 +399,10 @@
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 7px;
+    }
+
+    .card-actions[hidden] {
+      display: none;
     }
 
     .btn {
@@ -944,6 +1082,281 @@
       z-index: 10050;
     }
 
+    /* معرض قطع الحاسوب */
+    #hardwareGallery,
+    #hardwareViewer {
+      position: fixed;
+      inset: 0;
+      display: none;
+      color: #f8fafc;
+      background: #071326;
+      direction: rtl;
+    }
+
+    #hardwareGallery.open,
+    #hardwareViewer.open { display: flex; }
+
+    #hardwareGallery {
+      z-index: 400;
+      flex-direction: column;
+      background:
+        radial-gradient(ellipse at 50% -20%, rgba(212, 175, 55, 0.13), transparent 55%),
+        #071326;
+    }
+
+    .hw-gallery-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      height: auto;
+      flex: 0 0 auto;
+      padding: 18px max(18px, calc((100vw - 1180px) / 2));
+      border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+      background: rgba(7, 19, 38, 0.92);
+    }
+
+    .hw-gallery-heading h1 {
+      color: #f0d678;
+      font-size: clamp(20px, 3vw, 30px);
+      margin-bottom: 5px;
+    }
+
+    .hw-gallery-heading p {
+      color: #cbd5e1;
+      line-height: 1.6;
+      font-size: 13px;
+    }
+
+    .hw-icon-btn,
+    .hw-control-btn,
+    .hw-ar-btn {
+      border: 1px solid rgba(212, 175, 55, 0.55);
+      border-radius: 10px;
+      background: rgba(212, 175, 55, 0.1);
+      color: #f0d678;
+      min-height: 40px;
+      padding: 8px 13px;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .hw-icon-btn {
+      width: 42px;
+      min-width: 42px;
+      padding: 0;
+      font-size: 23px;
+    }
+
+    .hw-gallery-body {
+      width: min(1180px, 100%);
+      margin: 0 auto;
+      padding: 24px 18px 34px;
+      overflow-y: auto;
+    }
+
+    .hw-gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr));
+      gap: 18px;
+    }
+
+    .hw-component-card {
+      min-width: 0;
+      padding: 14px;
+      text-align: center;
+      color: #f8fafc;
+      background: linear-gradient(155deg, rgba(11, 29, 58, 0.92), rgba(7, 19, 38, 0.96));
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      border-radius: 18px;
+      cursor: pointer;
+      transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+    }
+
+    .hw-component-card:hover,
+    .hw-component-card:focus-visible {
+      transform: translateY(-5px) perspective(700px) rotateX(2deg);
+      border-color: #f0d678;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28), 0 0 20px rgba(212, 175, 55, 0.1);
+      outline: none;
+    }
+
+    .hw-card-image-wrap {
+      position: relative;
+      display: grid;
+      place-items: center;
+      height: 170px;
+      margin-bottom: 12px;
+      background: radial-gradient(ellipse, rgba(240, 214, 120, 0.1), transparent 68%);
+    }
+
+    .hw-image-missing {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-content: center;
+      padding: 10px;
+      color: #f0d678;
+      font-size: 12px;
+      line-height: 1.6;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .hw-image-missing[hidden] { display: none; }
+
+    .hw-card-image {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 10px 15px rgba(0, 0, 0, 0.42));
+      animation: hw-float 4s ease-in-out infinite;
+    }
+
+    .hw-card-image.is-missing,
+    .hw-preview-image.is-missing,
+    .hw-ar-image.is-missing { visibility: hidden; }
+
+    @keyframes hw-float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .hw-component-card h2 {
+      color: #f0d678;
+      font-size: 17px;
+      margin-bottom: 3px;
+    }
+
+    .hw-component-card p {
+      color: #cbd5e1;
+      font-size: 13px;
+      direction: ltr;
+    }
+
+    #hardwareViewer {
+      z-index: 410;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(2, 8, 20, 0.88);
+      backdrop-filter: blur(8px);
+    }
+
+    .hw-viewer-card {
+      width: min(850px, 100%);
+      max-height: min(92vh, 900px);
+      overflow-y: auto;
+      padding: 18px;
+      border: 1px solid rgba(212, 175, 55, 0.55);
+      border-radius: 20px;
+      background: linear-gradient(145deg, #0b1d3a, #071326);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+    }
+
+    .hw-viewer-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .hw-viewer-header h2 {
+      color: #f0d678;
+      font-size: clamp(19px, 3vw, 25px);
+    }
+
+    .hw-viewer-header p {
+      color: #cbd5e1;
+      direction: ltr;
+      text-align: right;
+      margin-top: 3px;
+    }
+
+    .hw-preview-stage {
+      position: relative;
+      display: grid;
+      place-items: center;
+      height: clamp(230px, 42vh, 390px);
+      margin: 16px 0;
+      overflow: hidden;
+      border: 1px solid rgba(212, 175, 55, 0.2);
+      border-radius: 15px;
+      background:
+        radial-gradient(ellipse, rgba(212, 175, 55, 0.1), transparent 65%),
+        rgba(2, 8, 20, 0.4);
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .hw-preview-stage:active { cursor: grabbing; }
+
+    .hw-preview-image {
+      width: min(76%, 370px);
+      height: 85%;
+      object-fit: contain;
+      filter: drop-shadow(0 14px 20px rgba(0, 0, 0, 0.48));
+      user-select: none;
+      -webkit-user-drag: none;
+      pointer-events: none;
+      transform: translate(var(--hw-x, 0px), var(--hw-y, 0px)) scale(var(--hw-scale, 1)) rotate(var(--hw-rotation, 0deg));
+      transform-origin: center;
+    }
+
+    .hw-description {
+      padding: 13px 15px;
+      border-inline-start: 3px solid #d4af37;
+      border-radius: 8px;
+      background: rgba(2, 8, 20, 0.4);
+      line-height: 1.75;
+      color: #e2e8f0;
+    }
+
+    .hw-description-en {
+      margin-top: 7px;
+      direction: ltr;
+      text-align: left;
+      color: #cbd5e1;
+    }
+
+    .hw-viewer-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .hw-viewer-controls input {
+      flex: 1;
+      min-width: 120px;
+      accent-color: #d4af37;
+    }
+
+    .hw-ar-launch {
+      flex-basis: 100%;
+      color: #071326;
+      background: linear-gradient(100deg, #d4af37, #f0d678);
+      border-color: #f0d678;
+      font-weight: 800;
+    }
+
+    @media (max-width: 560px) {
+      .hw-gallery-header { padding: 14px; }
+      .hw-gallery-body { padding: 16px 13px 24px; }
+      .hw-gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+      .hw-component-card { padding: 10px 8px; border-radius: 14px; }
+      .hw-card-image-wrap { height: 125px; }
+      .hw-component-card h2 { font-size: 15px; }
+      .hw-component-card p { font-size: 11px; }
+      .hw-viewer-card { padding: 14px; border-radius: 16px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hw-component-card,
+      .hw-card-image { transition: none; animation: none; }
+    }
+
   </style>
 </head>
 <body>
@@ -966,7 +1379,7 @@
     <div class="header-actions">
       <button id="headerInstallBtn" class="install-pill install-control" onclick="triggerInstallApp()" data-feature="showInstall" data-i18n-portal="navInstall" hidden>تنزيل التطبيق</button>
       <span id="headerIOSInstallHint" class="install-pill install-control ios-install-hint" data-feature="showInstall" data-i18n-portal="iosInstallHint" hidden></span>
-      <span id="progressPill" class="progress-pill">0 / 5 قطع</span>
+      <span id="progressPill" class="progress-pill">جارٍ التحميل</span>
       <button class="menu-btn" onclick="toggleDrawer()" aria-label="القائمة">☰</button>
     </div>
   </header>
@@ -979,6 +1392,10 @@
       <button class="close-btn" onclick="closeDrawer()">×</button>
     </div>
 
+    <button class="nav-btn primary-scan-btn" type="button" onclick="closeDrawer(); openPosterScanner()">
+      <span data-i18n-portal="navScanner">ابدأ مسح البوستر</span>
+      <span class="nav-badge">MindAR</span>
+    </button>
     <button class="nav-btn" onclick="closeDrawer(); openModalView('services')">
       <span data-i18n-portal="navServices">خدمات ومجتمع القسم</span>
       <span class="nav-badge">الرئيسية</span>
@@ -987,10 +1404,10 @@
       <span data-i18n-portal="navChat">اسأل المساعد الذكي</span>
       <span class="nav-badge">Chat</span>
     </button>
-    <a class="nav-btn" data-feature="showScanner" href="./scanner.html">
-      <span data-i18n-portal="navScanner">ماسح القطع بالذكاء الاصطناعي</span>
-      <span class="nav-badge">AI</span>
-    </a>
+    <button class="nav-btn" type="button" onclick="closeDrawer(); openHardwareGallery()">
+      <span>معرض مكونات الحاسوب</span>
+      <span class="nav-badge">AR</span>
+    </button>
     <button class="nav-btn" data-feature="showChallenges" onclick="closeDrawer(); openModalView('challenges')">
       <span data-i18n-portal="navChallenges">التحديات والألغاز</span>
       <span class="nav-badge">تفاعلي</span>
@@ -1048,87 +1465,46 @@
     </div>
   </aside>
 
-  <!-- المنطقة الرئيسية: كاميرا الواقع المعزز -->
+  <!-- المنطقة الرئيسية: تتبع صور البوسترات عبر MindAR -->
   <div id="content-area">
-    <div id="scan-guide" data-i18n-portal="scanGuide">وجّه الكاميرا نحو أي بطاقة مكون في البوستر</div>
+    <div id="scan-guide">
+      <span id="scanGuideText">جارٍ تحميل قائمة البوسترات...</span>
+      <select id="posterSelector" aria-label="اختر بوستراً للمسح" hidden></select>
+      <details class="poster-catalog">
+        <summary id="posterStatusSummary">قائمة البوسترات</summary>
+        <ul id="posterStatusList"></ul>
+      </details>
+    </div>
 
     <a-scene
-      mindar-image="imageTargetSrc: ./targets.mind; maxTrack: 1; uiScanning: yes;"
+      id="mainARScene"
       color-space="sRGB"
       renderer="colorManagement: true, physicallyCorrectLights"
       vr-mode-ui="enabled: false"
       device-orientation-permission-ui="enabled: false"
     >
       <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
-
-      <!-- 0: CPU -->
-      <a-entity id="target-0" mindar-image-target="targetIndex: 0">
-        <a-entity animation="property: rotation; to: 0 360 0; loop: true; dur: 9000; easing: linear">
-          <a-box position="0 0 0.14" width="0.65" height="0.65" depth="0.05" color="#1e293b"></a-box>
-          <a-box position="-0.16 0.12 0.18" width="0.26" height="0.22" depth="0.04" color="#0284c7"></a-box>
-          <a-text value="ALU\n(Gates)" align="center" position="-0.16 0.12 0.21" scale="0.2 0.2 0.2" color="#fff"></a-text>
-          <a-box position="0.16 0.12 0.18" width="0.26" height="0.22" depth="0.04" color="#7c3aed"></a-box>
-          <a-text value="CU\n(Control)" align="center" position="0.16 0.12 0.21" scale="0.18 0.18 0.18" color="#fff"></a-text>
-          <a-box position="0 -0.15 0.18" width="0.58" height="0.18" depth="0.04" color="#0d9488"></a-box>
-          <a-text value="Registers & Cache (SRAM)" align="center" position="0 -0.15 0.21" scale="0.18 0.18 0.18" color="#fff"></a-text>
-        </a-entity>
-      </a-entity>
-
-      <!-- 1: RAM -->
-      <a-entity id="target-1" mindar-image-target="targetIndex: 1">
-        <a-entity animation="property: rotation; to: 0 360 0; loop: true; dur: 9000; easing: linear">
-          <a-box position="0 0 0.14" width="0.9" height="0.3" depth="0.04" color="#15803d"></a-box>
-          <a-box position="-0.26 0 0.18" width="0.18" height="0.18" depth="0.03" color="#0f172a"></a-box>
-          <a-text value="1T1C\nCell" align="center" position="-0.26 0 0.20" scale="0.16 0.16 0.16" color="#4ade80"></a-text>
-          <a-box position="0 0 0.18" width="0.18" height="0.18" depth="0.03" color="#0f172a"></a-box>
-          <a-text value="Row/Col\nMatrix" align="center" position="0 0 0.20" scale="0.14 0.14 0.14" color="#4ade80"></a-text>
-          <a-box position="0.26 0 0.18" width="0.18" height="0.18" depth="0.03" color="#0f172a"></a-box>
-          <a-text value="Sense\nAmp" align="center" position="0.26 0 0.20" scale="0.15 0.15 0.15" color="#4ade80"></a-text>
-        </a-entity>
-      </a-entity>
-
-      <!-- 2: ROM -->
-      <a-entity id="target-2" mindar-image-target="targetIndex: 2">
-        <a-entity animation="property: rotation; to: 0 360 0; loop: true; dur: 9000; easing: linear">
-          <a-box position="0 0 0.14" width="0.65" height="0.42" depth="0.07" color="#0f172a"></a-box>
-          <a-box position="0 0.05 0.19" width="0.48" height="0.16" depth="0.03" color="#1d4ed8"></a-box>
-          <a-text value="BIOS / UEFI Matrix" align="center" position="0 0.05 0.21" scale="0.2 0.2 0.2" color="#fff"></a-text>
-          <a-text value="Floating-Gate MOSFET" align="center" position="0 -0.1 0.19" scale="0.17 0.17 0.17" color="#38bdf8"></a-text>
-        </a-entity>
-      </a-entity>
-
-      <!-- 3: Motherboard -->
-      <a-entity id="target-3" mindar-image-target="targetIndex: 3">
-        <a-entity animation="property: rotation; to: 0 360 0; loop: true; dur: 11000; easing: linear">
-          <a-box position="0 0 0.12" width="0.95" height="0.82" depth="0.04" color="#1e3a8a"></a-box>
-          <a-box position="-0.22 0.2 0.16" width="0.28" height="0.24" depth="0.04" color="#cbd5e1"></a-box>
-          <a-text value="CPU\nSocket" align="center" position="-0.22 0.2 0.19" scale="0.18 0.18 0.18" color="#0f172a"></a-text>
-          <a-box position="0.24 0.2 0.16" width="0.14" height="0.32" depth="0.04" color="#22c55e"></a-box>
-          <a-text value="RAM\nSlots" align="center" position="0.24 0.2 0.19" scale="0.15 0.15 0.15" color="#0f172a"></a-text>
-          <a-box position="-0.15 -0.08 0.16" width="0.28" height="0.18" depth="0.04" color="#f59e0b"></a-box>
-          <a-text value="Northbridge" align="center" position="-0.15 -0.08 0.19" scale="0.14 0.14 0.14" color="#0f172a"></a-text>
-          <a-box position="0.22 -0.22 0.16" width="0.28" height="0.18" depth="0.04" color="#ef4444"></a-box>
-          <a-text value="Southbridge" align="center" position="0.22 -0.22 0.19" scale="0.14 0.14 0.14" color="#fff"></a-text>
-        </a-entity>
-      </a-entity>
-
-      <!-- 4: Storage -->
-      <a-entity id="target-4" mindar-image-target="targetIndex: 4">
-        <a-entity animation="property: rotation; to: 0 360 0; loop: true; dur: 9000; easing: linear">
-          <a-box position="0 0 0.14" width="0.65" height="0.72" depth="0.07" color="#334155"></a-box>
-          <a-cylinder position="0 0.14 0.19" radius="0.16" height="0.02" rotation="90 0 0" color="#e2e8f0"></a-cylinder>
-          <a-text value="HDD Platter" align="center" position="0 0.14 0.22" scale="0.14 0.14 0.14" color="#0f172a"></a-text>
-          <a-box position="0 -0.18 0.19" width="0.52" height="0.18" depth="0.03" color="#0f172a"></a-box>
-          <a-text value="SSD NAND Flash" align="center" position="0 -0.18 0.21" scale="0.16 0.16 0.16" color="#fbbf24"></a-text>
-        </a-entity>
-      </a-entity>
     </a-scene>
 
-    <!-- بطاقة الشرح التلقائية عند الرصد -->
-    <div class="live-card" id="liveCard">
-      <h3 id="liveTitle"></h3>
-      <p id="liveSummary"></p>
-      <div class="card-actions">
+    <div class="scanner-loader" id="scannerLoader" role="status" aria-live="polite">
+      <strong id="scanLoaderLabel">جارٍ تحميل بيانات البوسترات...</strong>
+      <div class="scan-progress" aria-hidden="true"><div class="scan-progress-bar" id="scanProgressBar"></div></div>
+      <span id="scanProgressText">0%</span>
+      <p class="scan-error" id="scanError" role="alert" hidden></p>
+      <button class="scan-retry" id="scanRetryButton" type="button" onclick="retryPosterScanner()" hidden>إعادة المحاولة</button>
+    </div>
+
+    <!-- بطاقة الهدف المرصود: تبقى الكاميرا عاملة عند إغلاقها أو فقدان التتبع -->
+    <div class="live-card" id="liveCard" aria-live="polite">
+      <div class="live-card-main">
+        <img class="live-card-image" id="liveImage" alt="" />
+        <div>
+          <h3 id="liveTitle"></h3>
+          <p id="liveSummary"></p>
+        </div>
+        <button class="live-card-dismiss" type="button" onclick="dismissDetectedTarget()">إغلاق العرض</button>
+      </div>
+      <div class="card-actions" id="liveCardActions">
         <button class="btn btn-primary" onclick="openInfoModal()">الشرح والبوابات</button>
         <button class="btn btn-chat" onclick="openChatModal()">اسأل المساعد 💬</button>
         <button class="btn btn-success" onclick="openQuizModal()">اختبار قصير</button>
@@ -1150,6 +1526,47 @@
       <div id="modalBody"></div>
     </div>
   </div>
+
+  <section id="hardwareGallery" aria-labelledby="hwGalleryTitle" aria-hidden="true">
+    <header class="hw-gallery-header">
+      <div class="hw-gallery-heading">
+        <h1 id="hwGalleryTitle">معرض مكونات الحاسوب</h1>
+        <p>استكشف القطع الأساسية — Computer Hardware Showcase</p>
+      </div>
+      <button class="hw-icon-btn" type="button" aria-label="إغلاق المعرض" onclick="closeHardwareGallery()">×</button>
+    </header>
+    <div class="hw-gallery-body">
+      <div class="hw-gallery-grid" id="hardwareGalleryGrid"></div>
+    </div>
+  </section>
+
+  <section id="hardwareViewer" aria-hidden="true" aria-modal="true" role="dialog" aria-labelledby="hwViewerTitle">
+    <article class="hw-viewer-card">
+      <div class="hw-viewer-header">
+        <div>
+          <h2 id="hwViewerTitle"></h2>
+          <p id="hwViewerEnglish"></p>
+        </div>
+        <button class="hw-icon-btn" type="button" aria-label="إغلاق المعاينة" onclick="closeHardwareViewer()">×</button>
+      </div>
+      <div class="hw-preview-stage" id="hardwarePreviewStage" aria-label="اسحب الصورة لتحريكها">
+        <img class="hw-preview-image" id="hardwarePreviewImage" alt="" draggable="false" />
+        <span class="hw-image-missing" id="hwPreviewMissing" hidden>لم يتم العثور على صورة هذا المكوّن.</span>
+      </div>
+      <div class="hw-description">
+        <p id="hwViewerArabicDescription"></p>
+        <p class="hw-description-en" id="hwViewerEnglishDescription"></p>
+      </div>
+      <div class="hw-viewer-controls">
+        <button class="hw-control-btn" type="button" onclick="adjustHardwareZoom(-0.15)" aria-label="تصغير">−</button>
+        <input id="hardwareZoom" type="range" min="0.6" max="2.5" step="0.05" value="1" aria-label="تكبير المعاينة" />
+        <button class="hw-control-btn" type="button" onclick="adjustHardwareZoom(0.15)" aria-label="تكبير">+</button>
+        <button class="hw-control-btn" type="button" onclick="rotateHardwarePreview()">تدوير ↻</button>
+        <button class="hw-control-btn" type="button" onclick="resetHardwarePreview()">إعادة الضبط</button>
+        <button class="hw-ar-btn hw-ar-launch" type="button" onclick="launchHardwareAR()">افتح مسح MindAR الرئيسي</button>
+      </div>
+    </article>
+  </section>
 
   <script>
     // (اختياري) إذا ربطت خادم وسيط (Proxy / Cloudflare Worker) لـ Gemini API ضع رابطه هنا
@@ -1277,7 +1694,7 @@
       ar: {
         scanGuide: "وجّه الكاميرا نحو أي بطاقة مكون في البوستر",
         navServices: "خدمات ومجتمع القسم", navChat: "اسأل المساعد الذكي",
-        navScanner: "ماسح القطع بالذكاء الاصطناعي", navChallenges: "التحديات والألغاز",
+        navScanner: "ابدأ مسح البوستر", navChallenges: "التحديات والألغاز",
         navHonor: "لوحة الشرف والفريق والمشرف", navVision: "رؤية القسم ورسالتنا",
         navComments: "تعليقات الطلاب والزوار", navInstall: "تنزيل التطبيق على الهاتف",
         iosInstallHint: "على iPhone: مشاركة ثم «إضافة إلى الشاشة الرئيسية»",
@@ -1286,7 +1703,7 @@
       en: {
         scanGuide: "Point the camera at any component card on the poster",
         navServices: "Department services", navChat: "Ask the smart assistant",
-        navScanner: "AI component scanner", navChallenges: "Challenges and puzzles",
+        navScanner: "Start poster scan", navChallenges: "Challenges and puzzles",
         navHonor: "Honor roll, team and supervisor", navVision: "Department vision",
         navComments: "Student and visitor comments", navInstall: "Install app on phone",
         iosInstallHint: "iPhone: Share, then “Add to Home Screen”",
@@ -1295,7 +1712,7 @@
       ku: {
         scanGuide: "کامێرا بەرەو هەر کارتی پێکهاتەیەک لە پۆستەرەکە بگرە",
         navServices: "خزمەتگوزارییەکانی بەش", navChat: "پرسیار لە یاریدەدەری زیرەک بکە",
-        navScanner: "سکانەری زیرەکی پێکهاتەکان", navChallenges: "ئەرک و مەتەڵەکان",
+        navScanner: "دەستپێکردنی سکانکردنی پۆستەر", navChallenges: "ئەرک و مەتەڵەکان",
         navHonor: "لیستی شانازی، تیم و سەرپەرشتیار", navVision: "دیدگای بەش",
         navComments: "بۆچوونی قوتابیان و سەردانکەران", navInstall: "دامەزراندنی ئەپ لە مۆبایل",
         iosInstallHint: "لە ئایفۆن: هاوبەشکردن ← زیادکردن بۆ شاشەی سەرەکی",
@@ -1304,12 +1721,30 @@
     };
 
     let activeIndex = null;
+    let posterRegistry = [];
+    let runnablePosters = [];
+    let selectedPoster = null;
+    let activeTargetData = null;
+    let trackedTargetEntity = null;
+    let targetBundleUrl = null;
+    let scannerRequestId = 0;
+    let scannerReady = false;
     const chatHistory = [];
     const scanGuide = document.getElementById("scan-guide");
+    const scanGuideText = document.getElementById("scanGuideText");
     const liveCard = document.getElementById("liveCard");
     const liveTitle = document.getElementById("liveTitle");
     const liveSummary = document.getElementById("liveSummary");
+    const liveImage = document.getElementById("liveImage");
     const progressPill = document.getElementById("progressPill");
+    const scannerLoader = document.getElementById("scannerLoader");
+    const scanLoaderLabel = document.getElementById("scanLoaderLabel");
+    const scanProgressBar = document.getElementById("scanProgressBar");
+    const scanProgressText = document.getElementById("scanProgressText");
+    const scanError = document.getElementById("scanError");
+    const scanRetryButton = document.getElementById("scanRetryButton");
+    const posterSelector = document.getElementById("posterSelector");
+    const mainARScene = document.getElementById("mainARScene");
     const modalOverlay = document.getElementById("modalOverlay");
     const modalTitle = document.getElementById("modalTitle");
     const modalBody = document.getElementById("modalBody");
@@ -1326,19 +1761,64 @@
       }
     }
 
-    function markExplored(idx) {
-      const list = getExplored();
-      if (!list.includes(idx)) {
-        list.push(idx);
-        localStorage.setItem("ar_explored_parts", JSON.stringify(list));
+    function getPosterExploredTargets() {
+      try {
+        const progress = JSON.parse(localStorage.getItem("ar_explored_poster_targets") || "{}");
+        return progress && typeof progress === "object" && !Array.isArray(progress) ? progress : {};
+      } catch (e) {
+        return {};
       }
-      progressPill.textContent = `${list.length} / 5 قطع`;
+    }
+
+    function markExplored(idx) {
+      if (selectedPoster && selectedPoster.id === "computer-hardware-basics") {
+        const list = getExplored();
+        if (!list.includes(idx)) {
+          list.push(idx);
+          localStorage.setItem("ar_explored_parts", JSON.stringify(list));
+        }
+      }
+      if (selectedPoster) {
+        const progress = getPosterExploredTargets();
+        const posterIndices = new Set(Array.isArray(progress[selectedPoster.id]) ? progress[selectedPoster.id] : []);
+        posterIndices.add(idx);
+        progress[selectedPoster.id] = Array.from(posterIndices);
+        localStorage.setItem("ar_explored_poster_targets", JSON.stringify(progress));
+      }
+      updateScannerProgress();
+    }
+
+    function currentPosterTargetCount() {
+      return selectedPoster && Array.isArray(selectedPoster.images) ? selectedPoster.images.length : 0;
+    }
+
+    function currentPosterExploredCount() {
+      const count = currentPosterTargetCount();
+      if (!selectedPoster) return 0;
+      const progress = getPosterExploredTargets();
+      const indices = new Set(
+        (Array.isArray(progress[selectedPoster.id]) ? progress[selectedPoster.id] : [])
+          .filter((index) => Number.isInteger(index) && index >= 0 && index < count)
+      );
+      if (selectedPoster.id === "computer-hardware-basics") {
+        getExplored().forEach((index) => {
+          if (Number.isInteger(index) && index >= 0 && index < count) indices.add(index);
+        });
+      }
+      return indices.size;
+    }
+
+    function updateScannerProgress() {
+      const total = currentPosterTargetCount();
+      const explored = currentPosterExploredCount();
+      progressPill.textContent = `${explored} / ${total} أهداف`;
     }
 
     function refreshProfileUI() {
       const name = localStorage.getItem("ar_student_name") || "";
-      const list = getExplored();
-      progressPill.textContent = `${list.length} / 5 قطع`;
+      const explored = currentPosterExploredCount();
+      const total = currentPosterTargetCount();
+      updateScannerProgress();
       const box = document.getElementById("drawerProfileBox");
       box.replaceChildren();
       if (name) {
@@ -1347,37 +1827,368 @@
         nameElement.textContent = name;
         box.append(nameElement, document.createElement("br"), "استكشفت ");
         const exploredElement = document.createElement("strong");
-        exploredElement.textContent = `${list.length} من 5`;
-        box.append(exploredElement, " مكونات.");
+        exploredElement.textContent = `${explored} من ${total}`;
+        box.append(exploredElement, " أهداف.");
       } else {
-        box.textContent = "مرحباً بك! سجّل اسمك من القائمة لحفظ تقدمك في استكشاف قطع الحاسوب داخل المتصفح.";
+        box.textContent = "مرحباً بك! سجّل اسمك من القائمة لحفظ تقدمك في استكشاف أهداف البوسترات داخل المتصفح.";
       }
     }
 
     refreshProfileUI();
 
-    Object.keys(COMPONENTS_DATA).forEach((idx) => {
-      const el = document.getElementById(`target-${idx}`);
-      if (!el) return;
-      el.addEventListener("targetFound", () => {
-        activeIndex = Number(idx);
-        const item = COMPONENTS_DATA[idx];
-        markExplored(activeIndex);
-        refreshProfileUI();
-        scanGuide.textContent = `تم رصد: ${item.name}`;
-        scanGuide.classList.add("detected");
-        liveTitle.textContent = item.name;
-        liveSummary.textContent = item.shortSummary;
-        liveCard.classList.add("visible");
-      });
-      el.addEventListener("targetLost", () => {
-        if (activeIndex === Number(idx)) {
-          scanGuide.textContent = "وجّه الكاميرا نحو أي بطاقة مكون في البوستر";
-          scanGuide.classList.remove("detected");
-          liveCard.classList.remove("visible");
+    function setScanLoading(message, percent) {
+      scannerLoader.hidden = false;
+      scanLoaderLabel.textContent = message;
+      scanError.hidden = true;
+      scanRetryButton.hidden = true;
+      scanProgressBar.style.width = `${Math.max(0, Math.min(100, percent))}%`;
+      scanProgressText.textContent = `${Math.round(percent)}%`;
+    }
+
+    function showScanFailure(message) {
+      scannerReady = false;
+      scannerLoader.hidden = false;
+      scanLoaderLabel.textContent = "تعذّر بدء المسح";
+      scanProgressText.textContent = "لم يكتمل التحميل";
+      scanError.textContent = message;
+      scanError.hidden = false;
+      scanRetryButton.hidden = false;
+    }
+
+    function normalizePosterManifest(data) {
+      if (!data || data.version !== 1 || !Array.isArray(data.posters)) {
+        throw new Error("ملف posters.json لا يحتوي على قائمة بوسترات صالحة.");
+      }
+
+      const ids = new Set();
+      data.posters.forEach((poster) => {
+        if (!poster || typeof poster.id !== "string" || !poster.id || ids.has(poster.id) ||
+            typeof poster.name !== "string" || typeof poster.description !== "string" ||
+            typeof poster.enabled !== "boolean" || !Array.isArray(poster.images)) {
+          throw new Error("تأكد من اكتمال id وname وdescription وenabled وimages لكل بوستر.");
+        }
+        ids.add(poster.id);
+        if (poster.targetFile !== null && typeof poster.targetFile !== "string") {
+          throw new Error(`قيمة targetFile غير صالحة للبوستر: ${poster.name}`);
+        }
+        if (poster.mappingComplete !== undefined && typeof poster.mappingComplete !== "boolean") {
+          throw new Error(`قيمة mappingComplete غير صالحة للبوستر: ${poster.name}`);
+        }
+        if (!poster.enabled || !poster.targetFile) return;
+
+        const targetIndexes = new Set();
+        poster.images.forEach((image) => {
+          if (!image || !Number.isInteger(image.targetIndex) || image.targetIndex < 0 ||
+              targetIndexes.has(image.targetIndex) || typeof image.name !== "string" ||
+              typeof image.description !== "string" ||
+              !(image.image === null || typeof image.image === "string") ||
+              !(image.model === undefined || image.model === null || typeof image.model === "string")) {
+            throw new Error(`بيانات هدف غير صالحة في البوستر: ${poster.name}`);
+          }
+          targetIndexes.add(image.targetIndex);
+        });
+        if (poster.images.length === 0) {
+          throw new Error(`أضف أهداف البوستر النشط إلى images: ${poster.name}`);
         }
       });
+      return data.posters;
+    }
+
+    function renderPosterCatalog() {
+      const statusList = document.getElementById("posterStatusList");
+      const runnableIds = new Set(runnablePosters.map((poster) => poster.id));
+      statusList.replaceChildren();
+      posterRegistry.forEach((poster) => {
+        const ready = runnableIds.has(poster.id);
+        const item = document.createElement("li");
+        item.className = ready ? "poster-ready" : "poster-pending";
+        const status = !ready
+          ? "ينتظر إضافة ملف .mind وتفعيل البوستر"
+          : poster.mappingComplete === false
+            ? "جاهز للاختبار — المطابقة النهائية قيد التسجيل"
+            : "جاهز للتشغيل";
+        item.textContent = `${poster.name} — ${status}. ${poster.description}`;
+        statusList.appendChild(item);
+      });
+      const pendingCount = posterRegistry.length - runnablePosters.length;
+      const testCount = runnablePosters.filter((poster) => poster.mappingComplete === false).length;
+      document.getElementById("posterStatusSummary").textContent =
+        `${runnablePosters.length - testCount} جاهز · ${testCount} في وضع اختبار · ${pendingCount} بانتظار ملفات .mind`;
+
+      posterSelector.replaceChildren();
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = "اختر بوستراً لبدء المسح";
+      posterSelector.appendChild(placeholder);
+      runnablePosters.forEach((poster) => {
+        const option = document.createElement("option");
+        option.value = poster.id;
+        option.textContent = poster.name;
+        posterSelector.appendChild(option);
+      });
+      posterSelector.hidden = runnablePosters.length <= 1;
+    }
+
+    async function readTargetFile(url, requestId) {
+      const response = await fetch(url, { cache: "no-cache" });
+      if (!response.ok) {
+        throw new Error(`فشل تحميل ملف الأهداف ${url} (HTTP ${response.status}).`);
+      }
+      if (!response.body || !response.body.getReader) {
+        const blob = await response.blob();
+        setScanLoading("تم تحميل ملف الأهداف، جارٍ تهيئة MindAR...", 90);
+        return blob;
+      }
+
+      const reader = response.body.getReader();
+      const chunks = [];
+      const total = Number(response.headers.get("content-length")) || 0;
+      let received = 0;
+      while (true) {
+        const result = await reader.read();
+        if (result.done) break;
+        chunks.push(result.value);
+        received += result.value.byteLength;
+        if (requestId !== scannerRequestId) {
+          await reader.cancel();
+          return null;
+        }
+        const percent = total ? Math.min(88, received / total * 88) : 35;
+        setScanLoading("جارٍ تحميل ملف أهداف البوستر...", percent);
+      }
+      setScanLoading("تم تحميل ملف الأهداف، جارٍ تهيئة MindAR...", 90);
+      return new Blob(chunks, { type: "application/octet-stream" });
+    }
+
+    function buildPosterTarget(poster, image) {
+      const target = document.createElement("a-entity");
+      target.id = `poster-target-${poster.id}-${image.targetIndex}`;
+      target.dataset.posterTarget = "true";
+      target.setAttribute("mindar-image-target", { targetIndex: image.targetIndex });
+      target.addEventListener("targetFound", () => {
+        if (selectedPoster && selectedPoster.id === poster.id) showDetectedTarget(image, target);
+      });
+      target.addEventListener("targetLost", () => {
+        if (selectedPoster && selectedPoster.id === poster.id && activeTargetData === image) {
+          hideDetectedTarget();
+          scanGuideText.textContent = "فُقد تتبع الصورة — الكاميرا ما زالت تعمل، وجّهها نحو هدف البوستر.";
+          scanGuide.classList.remove("detected");
+        }
+      });
+
+      if (image.model) {
+        const model = document.createElement("a-entity");
+        model.setAttribute("gltf-model", new URL(image.model, document.baseURI).href);
+        model.setAttribute("position", "0 0 0.1");
+        model.setAttribute("scale", "0.35 0.35 0.35");
+        target.appendChild(model);
+      } else if (image.image) {
+        const visual = document.createElement("a-image");
+        visual.setAttribute("src", new URL(image.image, document.baseURI).href);
+        visual.setAttribute("width", "0.85");
+        visual.setAttribute("height", "0.85");
+        visual.setAttribute("position", "0 0 0.1");
+        visual.setAttribute("material", "shader: flat; transparent: true; alphaTest: 0.01; side: double");
+        visual.setAttribute("animation__float", "property: position; from: 0 0 0.1; to: 0 0.06 0.1; dur: 2200; dir: alternate; loop: true; easing: easeInOutSine");
+        target.appendChild(visual);
+      }
+      return target;
+    }
+
+    function showDetectedTarget(image, entity) {
+      activeTargetData = image;
+      trackedTargetEntity = entity;
+      if (entity.object3D) entity.object3D.visible = true;
+      if (selectedPoster.id === "computer-hardware-basics") {
+        activeIndex = image.targetIndex;
+        const existing = COMPONENTS_DATA[activeIndex] || {};
+        COMPONENTS_DATA[activeIndex] = {
+          ...existing,
+          name: image.name,
+          shortSummary: image.description,
+          description: image.description,
+          architecture: existing.architecture || [],
+          gates: existing.gates || [],
+          memoryBuild: existing.memoryBuild || []
+        };
+      } else {
+        activeIndex = null;
+      }
+      markExplored(image.targetIndex);
+      refreshProfileUI();
+      scanGuideText.textContent = `تم رصد: ${image.name}`;
+      scanGuide.classList.add("detected");
+      liveTitle.textContent = image.name;
+      liveSummary.textContent = image.description;
+      if (image.image) {
+        liveImage.src = new URL(image.image, document.baseURI).href;
+        liveImage.alt = image.name;
+        liveImage.classList.add("visible");
+      } else {
+        liveImage.removeAttribute("src");
+        liveImage.classList.remove("visible");
+      }
+      document.getElementById("liveCardActions").hidden = selectedPoster.id !== "computer-hardware-basics";
+      liveCard.classList.add("visible");
+    }
+
+    function hideDetectedTarget() {
+      if (trackedTargetEntity && trackedTargetEntity.object3D) {
+        trackedTargetEntity.object3D.visible = false;
+      }
+      trackedTargetEntity = null;
+      activeTargetData = null;
+      activeIndex = null;
+      liveImage.classList.remove("visible");
+      liveCard.classList.remove("visible");
+    }
+
+    function dismissDetectedTarget() {
+      hideDetectedTarget();
+      scanGuide.classList.remove("detected");
+      scanGuideText.textContent = "تم إغلاق العرض. حرّك الكاميرا بعيداً عن الصورة ثم أعد توجيهها لإظهارها مجدداً.";
+    }
+
+    function restartScannerWithPoster(posterId) {
+      const restartUrl = new URL(location.href);
+      restartUrl.searchParams.set("poster", posterId);
+      location.assign(restartUrl.href);
+    }
+
+    async function startPosterScanner(poster) {
+      if (!poster || !poster.enabled || !poster.targetFile) return;
+      if (mainARScene.hasAttribute("mindar-image")) {
+        if (selectedPoster && selectedPoster.id === poster.id && scannerReady) {
+          scannerLoader.hidden = true;
+          return;
+        }
+        restartScannerWithPoster(poster.id);
+        return;
+      }
+
+      const requestId = ++scannerRequestId;
+      selectedPoster = poster;
+      activeIndex = null;
+      refreshProfileUI();
+      scanGuideText.textContent = `جارٍ تجهيز بوستر: ${poster.name}`;
+      setScanLoading("جارٍ تحميل ملف أهداف البوستر...", 0);
+      let targetBlob;
+      try {
+        targetBlob = await readTargetFile(new URL(poster.targetFile, document.baseURI).href, requestId);
+      } catch (error) {
+        if (requestId === scannerRequestId) showScanFailure(error.message);
+        console.error("MindAR target file failed to load:", error);
+        return;
+      }
+      if (requestId !== scannerRequestId || !targetBlob) return;
+
+      try {
+        await new Promise((resolve) => {
+          if (mainARScene.hasLoaded) resolve();
+          else mainARScene.addEventListener("loaded", resolve, { once: true });
+        });
+        poster.images.forEach((image) => mainARScene.appendChild(buildPosterTarget(poster, image)));
+        targetBundleUrl = URL.createObjectURL(targetBlob);
+        mainARScene.setAttribute("mindar-image", {
+          imageTargetSrc: targetBundleUrl,
+          maxTrack: 1,
+          uiScanning: true
+        });
+        scanLoaderLabel.textContent = "تم تحميل الأهداف، جارٍ تهيئة الكاميرا...";
+        scanProgressBar.style.width = "95%";
+        scanProgressText.textContent = "95%";
+      } catch (error) {
+        if (targetBundleUrl) {
+          URL.revokeObjectURL(targetBundleUrl);
+          targetBundleUrl = null;
+        }
+        showScanFailure("تعذّر تهيئة MindAR. تحقق من ملف .mind ثم أعد المحاولة.");
+        console.error("MindAR initialization failed:", error);
+      }
+    }
+
+    async function initializePosterScanner() {
+      setScanLoading("جارٍ تحميل قائمة البوسترات...", 5);
+      try {
+        const response = await fetch("./posters.json", { cache: "no-cache" });
+        if (!response.ok) throw new Error(`فشل تحميل posters.json (HTTP ${response.status}).`);
+        posterRegistry = normalizePosterManifest(await response.json());
+        runnablePosters = posterRegistry.filter((poster) => poster.enabled && poster.targetFile);
+        renderPosterCatalog();
+        if (runnablePosters.length === 0) {
+          showScanFailure("لا يوجد بوستر مفعّل بملف .mind. فعّل بوستراً بعد إضافة ملف أهدافه.");
+          return;
+        }
+        const requestedPosterId = new URL(location.href).searchParams.get("poster");
+        const requestedPoster = runnablePosters.find((poster) => poster.id === requestedPosterId);
+        if (requestedPoster) {
+          posterSelector.value = requestedPoster.id;
+          await startPosterScanner(requestedPoster);
+          return;
+        }
+        if (runnablePosters.length === 1) {
+          posterSelector.value = runnablePosters[0].id;
+          await startPosterScanner(runnablePosters[0]);
+          return;
+        }
+        scannerLoader.hidden = true;
+        scanGuideText.textContent = "اختر بوستراً من القائمة لبدء المسح بتقنية MindAR.";
+      } catch (error) {
+        showScanFailure(error.message || "تعذّر تحميل قائمة البوسترات.");
+        console.error("Poster manifest failed to load:", error);
+      }
+    }
+
+    function openPosterScanner() {
+      if (!posterRegistry.length) {
+        initializePosterScanner();
+        return;
+      }
+      if (runnablePosters.length > 1) {
+        posterSelector.focus();
+        return;
+      }
+      if (runnablePosters.length === 1) startPosterScanner(runnablePosters[0]);
+    }
+
+    function retryPosterScanner() {
+      if (!posterRegistry.length) {
+        initializePosterScanner();
+        return;
+      }
+      const poster = runnablePosters.length === 1
+        ? runnablePosters[0]
+        : runnablePosters.find((item) => item.id === posterSelector.value);
+      if (poster && mainARScene.hasAttribute("mindar-image")) restartScannerWithPoster(poster.id);
+      else if (poster) startPosterScanner(poster);
+      else {
+        posterSelector.focus();
+        scanError.textContent = "اختر البوستر المطلوب أولاً.";
+        scanError.hidden = false;
+      }
+    }
+
+    posterSelector.addEventListener("change", () => {
+      const poster = runnablePosters.find((item) => item.id === posterSelector.value);
+      if (poster) startPosterScanner(poster);
     });
+
+    mainARScene.addEventListener("arReady", () => {
+      scannerReady = true;
+      scannerLoader.hidden = true;
+      if (selectedPoster) scanGuideText.textContent = `الكاميرا جاهزة — ${selectedPoster.name}. وجّهها نحو البوستر.`;
+    });
+
+    mainARScene.addEventListener("arError", (event) => {
+      const detail = event.detail && (event.detail.message || event.detail);
+      const description = String(detail || "");
+      const denied = /NotAllowed|Permission|denied|camera access/i.test(description);
+      showScanFailure(denied
+        ? "إذن الكاميرا مرفوض أو غير متاح. اسمح للمتصفح باستخدام الكاميرا ثم اضغط «إعادة المحاولة»."
+        : "تعذّرت تهيئة MindAR أو الكاميرا. إذا رُفض إذن الكاميرا فاسمح به من إعدادات المتصفح، وتحقق من HTTPS ثم أعد المحاولة.");
+    });
+
+    initializePosterScanner();
 
     function toggleDrawer() {
       const isOpen = drawer.style.display === "flex";
@@ -1568,13 +2379,9 @@
         modalTitle.textContent = "خدمات ومجتمع القسم";
         modalBody.innerHTML = `
           <div class="section-box">
-            <h3>بوستر الواقع المعزز (WebAR)</h3>
-            <p>استعراض مجسمات ثلاثية الأبعاد للمكونات الخمسة فوق البوستر مباشرة.</p>
-          </div>
-          <div class="section-box">
-            <h3>ماسح القطع الحقيقية (AI)</h3>
-            <p>التعرف على قطع الحاسوب الحقيقية عبر نموذج Teachable Machine.</p>
-            <a href="./scanner.html" class="btn btn-primary" style="display:inline-block; text-decoration:none; margin-top:8px;">فتح الماسح الذكي</a>
+            <h3>مسح البوسترات عبر MindAR</h3>
+            <p>تتبع صور أهداف البوستر مباشرةً عبر الكاميرا، مع عرض صور PNG الشفافة وشروحاتها. لا يستخدم المسح تصنيفاً بالذكاء الاصطناعي.</p>
+            <button class="btn btn-primary" style="margin-top:8px;" onclick="closeModal(); openPosterScanner()">بدء مسح البوستر</button>
           </div>
           <div class="section-box">
             <h3>المساعد الذكي (Chat)</h3>
@@ -1885,6 +2692,17 @@
           المشرف الرئيسي ثابت ولا يمكن حذفه. تُدار الحسابات الإضافية من المجموعة <code>admins/{email}</code>.
         </p>
         <div class="adm-field">
+          <label for="admRoboflowPublishableKey">مفتاح Roboflow Publishable</label>
+          <p style="color:var(--adm-muted); font-size:13px;">
+            يُحفظ في إعدادات Firestore ويستطيع الماسح قراءته. المفتاح Publishable متاح للزوار؛ لا تضع هنا المفتاح السري.
+          </p>
+          <div class="adm-actions">
+            <input class="adm-input" id="admRoboflowPublishableKey" type="password"
+              autocomplete="new-password" maxlength="512" placeholder="أدخل المفتاح لتعيينه أو استبداله" />
+            <button class="adm-btn adm-btn-secondary" type="button" onclick="admSaveRoboflowKey()">حفظ المفتاح</button>
+          </div>
+        </div>
+        <div class="adm-field">
           <label>إضافة مشرف إضافي (يجب أن يكون لديه حساب Firebase Auth)</label>
           <div class="adm-actions">
             <input class="adm-input" id="admNewAdminEmail" type="email" placeholder="admin@example.com" />
@@ -1908,15 +2726,7 @@
   <div class="adm-toast" id="admToast"></div>
 
   <script type="module">
-    const firebaseConfig = {
-      apiKey: "AIzaSyCkuQSm5-q6xjGuinhqTKTroEPVfIIIJRk",
-      authDomain: "ar-poster2026.firebaseapp.com",
-      projectId: "ar-poster2026",
-      storageBucket: "ar-poster2026.firebasestorage.app",
-      messagingSenderId: "73367045447",
-      appId: "1:73367045447:web:52b9894b1e97f368cbf862",
-      measurementId: "G-Z7HXNXHV1P"
-    };
+    import { firebaseConfig } from "./firebase-config.js";
 
     const ROOT_ADMIN_EMAIL = "mohamadsaadon4@gmail.com";
     const SEASONS = [
@@ -1938,7 +2748,6 @@
     };
 
     const DEFAULT_FEATURES = {
-      showScanner: true,
       showChat: true,
       showChallenges: true,
       showHonor: true,
@@ -1949,7 +2758,6 @@
     };
 
     const FEATURE_LABELS = {
-      showScanner: "ماسح القطع بالذكاء الاصطناعي (scanner.html)",
       showChat: "المساعد الذكي (Chat)",
       showChallenges: "التحديات والألغاز",
       showHonor: "لوحة الشرف / الفريق والمشرف",
@@ -2526,6 +3334,27 @@
       }
     };
 
+    window.admSaveRoboflowKey = async function() {
+      if (!requireAdmin()) return;
+      const input = document.getElementById("admRoboflowPublishableKey");
+      const publishableKey = input.value.trim();
+      if (!publishableKey) {
+        toast("أدخل مفتاح Publishable أولاً.");
+        return;
+      }
+      if (publishableKey.length > 512) {
+        toast("قيمة المفتاح أطول من الحد المسموح.");
+        return;
+      }
+      try {
+        await saveSettingsDocument("roboflow", { publishableKey });
+        input.value = "";
+        toast("تم حفظ مفتاح Roboflow Publishable.");
+      } catch (error) {
+        reportAdminError(error);
+      }
+    };
+
     window.admPreviewTheme = function() {
       if (!requireAdmin()) return;
       applyThemeData({
@@ -2982,6 +3811,185 @@
       }
     })();
   </script>
+  <script>
+    const HARDWARE_PARTS = [
+      {
+        id: "cpu",
+        name: "المعالج",
+        english: "CPU · Central Processing Unit",
+        image: "./assets/components/cpu.png",
+        arabicDescription: "ينفّذ المعالج تعليمات البرامج والعمليات الحسابية والمنطقية، وينسّق عمل بقية أجزاء الحاسوب.",
+        englishDescription: "The CPU executes program instructions and arithmetic or logical operations, coordinating the computer’s other components."
+      },
+      {
+        id: "ram",
+        name: "الذاكرة العشوائية",
+        english: "RAM · Random Access Memory",
+        image: "./assets/components/ram.png",
+        arabicDescription: "تحتفظ RAM مؤقتاً بالبرامج والبيانات قيد الاستخدام لتصل إليها وحدة المعالجة بسرعة؛ وتفقد محتواها عند انقطاع الطاقة.",
+        englishDescription: "RAM temporarily holds active programs and data for fast CPU access; its contents are lost when power is removed."
+      },
+      {
+        id: "rom",
+        name: "ذاكرة القراءة فقط",
+        english: "ROM · Read-Only Memory",
+        image: "./assets/components/rom.png",
+        arabicDescription: "تخزّن ROM تعليمات ثابتة أو غير متطايرة، مثل البرنامج الثابت (BIOS/UEFI) اللازم لبدء تشغيل الحاسوب.",
+        englishDescription: "ROM stores persistent firmware, such as BIOS/UEFI, that helps initialize the computer during startup."
+      },
+      {
+        id: "motherboard",
+        name: "اللوحة الأم",
+        english: "Motherboard · Mainboard",
+        image: "./assets/components/motherboard.png",
+        arabicDescription: "تربط اللوحة الأم المعالج والذاكرة ووحدات التخزين والأجهزة الطرفية، وتوفّر مسارات الاتصال والطاقة بينها.",
+        englishDescription: "The motherboard connects the CPU, memory, storage, and peripherals, providing their communication and power pathways."
+      },
+      {
+        id: "ssd",
+        name: "وحدة التخزين",
+        english: "SSD · Solid-State Drive",
+        image: "./assets/components/ssd.png",
+        arabicDescription: "تحفظ وحدة SSD نظام التشغيل والملفات بصورة دائمة باستخدام ذاكرة فلاش، وتوفّر عادةً وصولاً أسرع من الأقراص الميكانيكية.",
+        englishDescription: "An SSD persistently stores the operating system and files in flash memory, typically providing faster access than a mechanical drive."
+      }
+    ];
+
+    const hardwareGallery = document.getElementById("hardwareGallery");
+    const hardwareViewer = document.getElementById("hardwareViewer");
+    const hardwarePreviewImage = document.getElementById("hardwarePreviewImage");
+    const hardwarePreviewStage = document.getElementById("hardwarePreviewStage");
+    const hardwareZoom = document.getElementById("hardwareZoom");
+    let selectedHardwarePart = null;
+    let previewState = { x: 0, y: 0, scale: 1, rotation: 0 };
+
+    function renderHardwareGallery() {
+      const grid = document.getElementById("hardwareGalleryGrid");
+      grid.innerHTML = HARDWARE_PARTS.map((part, index) => `
+        <button class="hw-component-card" type="button" data-hardware-index="${index}" aria-label="استكشف ${part.name} ${part.english}">
+          <span class="hw-card-image-wrap">
+            <img class="hw-card-image" src="${part.image}" alt="${part.name}" loading="lazy" />
+            <span class="hw-image-missing" hidden>الصورة غير متوفرة<br />${part.id}.png</span>
+          </span>
+          <h2>${part.name}</h2>
+          <p>${part.english}</p>
+        </button>
+      `).join("");
+
+      grid.querySelectorAll(".hw-component-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          openHardwareViewer(HARDWARE_PARTS[Number(card.dataset.hardwareIndex)]);
+        });
+      });
+
+      grid.querySelectorAll(".hw-card-image").forEach((image) => {
+        image.addEventListener("error", () => {
+          image.classList.add("is-missing");
+          image.nextElementSibling.hidden = false;
+        });
+      });
+    }
+
+    function openHardwareGallery() {
+      renderHardwareGallery();
+      hardwareGallery.classList.add("open");
+      hardwareGallery.setAttribute("aria-hidden", "false");
+    }
+
+    function closeHardwareGallery() {
+      closeHardwareViewer();
+      hardwareGallery.classList.remove("open");
+      hardwareGallery.setAttribute("aria-hidden", "true");
+    }
+
+    function openHardwareViewer(part) {
+      selectedHardwarePart = part;
+      document.getElementById("hwViewerTitle").textContent = part.name;
+      document.getElementById("hwViewerEnglish").textContent = part.english;
+      document.getElementById("hwViewerArabicDescription").textContent = part.arabicDescription;
+      document.getElementById("hwViewerEnglishDescription").textContent = part.englishDescription;
+      hardwarePreviewImage.alt = `${part.name} — ${part.english}`;
+      hardwarePreviewImage.classList.remove("is-missing");
+      hardwarePreviewImage.src = part.image;
+      hardwareZoom.value = "1";
+      document.getElementById("hwPreviewMissing").hidden = true;
+      resetHardwarePreview();
+      hardwareViewer.classList.add("open");
+      hardwareViewer.setAttribute("aria-hidden", "false");
+    }
+
+    hardwarePreviewImage.addEventListener("error", () => {
+      hardwarePreviewImage.classList.add("is-missing");
+      document.getElementById("hwPreviewMissing").hidden = false;
+    });
+
+    hardwarePreviewImage.addEventListener("load", () => {
+      hardwarePreviewImage.classList.remove("is-missing");
+      document.getElementById("hwPreviewMissing").hidden = true;
+    });
+
+    function closeHardwareViewer() {
+      hardwareViewer.classList.remove("open");
+      hardwareViewer.setAttribute("aria-hidden", "true");
+    }
+
+    function applyPreviewTransform() {
+      hardwarePreviewImage.style.setProperty("--hw-x", `${previewState.x}px`);
+      hardwarePreviewImage.style.setProperty("--hw-y", `${previewState.y}px`);
+      hardwarePreviewImage.style.setProperty("--hw-scale", previewState.scale);
+      hardwarePreviewImage.style.setProperty("--hw-rotation", `${previewState.rotation}deg`);
+      hardwareZoom.value = String(previewState.scale);
+    }
+
+    function adjustHardwareZoom(delta) {
+      previewState.scale = Math.min(2.5, Math.max(0.6, previewState.scale + delta));
+      applyPreviewTransform();
+    }
+
+    function rotateHardwarePreview() {
+      previewState.rotation = (previewState.rotation + 90) % 360;
+      applyPreviewTransform();
+    }
+
+    function resetHardwarePreview() {
+      previewState = { x: 0, y: 0, scale: 1, rotation: 0 };
+      applyPreviewTransform();
+    }
+
+    hardwareZoom.addEventListener("input", () => {
+      previewState.scale = Number(hardwareZoom.value);
+      applyPreviewTransform();
+    });
+
+    let previewPointer = null;
+    hardwarePreviewStage.addEventListener("pointerdown", (event) => {
+      previewPointer = { id: event.pointerId, x: event.clientX, y: event.clientY, startX: previewState.x, startY: previewState.y };
+      hardwarePreviewStage.setPointerCapture(event.pointerId);
+    });
+    hardwarePreviewStage.addEventListener("pointermove", (event) => {
+      if (!previewPointer || previewPointer.id !== event.pointerId) return;
+      previewState.x = previewPointer.startX + event.clientX - previewPointer.x;
+      previewState.y = previewPointer.startY + event.clientY - previewPointer.y;
+      applyPreviewTransform();
+    });
+    hardwarePreviewStage.addEventListener("pointerup", () => { previewPointer = null; });
+    hardwarePreviewStage.addEventListener("pointercancel", () => { previewPointer = null; });
+
+    function launchHardwareAR() {
+      closeHardwareGallery();
+      openPosterScanner();
+    }
+
+    hardwareViewer.addEventListener("click", (event) => {
+      if (event.target === hardwareViewer) closeHardwareViewer();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      if (hardwareViewer.classList.contains("open")) closeHardwareViewer();
+      else if (hardwareGallery.classList.contains("open")) closeHardwareGallery();
+    });
+  </script>
+
   <script>
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
       window.addEventListener("load", () => {

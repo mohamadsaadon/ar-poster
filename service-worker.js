@@ -1,8 +1,17 @@
-const CACHE_NAME = "ar-poster-shell-v1";
+const CACHE_NAME = "ar-poster-shell-v3";
 const CORE_ASSETS = [
   "./",
   "./index.html",
+  "./posters.json",
+  "./targets.mind",
+  "./assets/components/cpu.png",
+  "./assets/components/ram.png",
+  "./assets/components/rom.png",
+  "./assets/components/motherboard.png",
+  "./assets/components/ssd.png",
+  "./firebase-config.js",
   "./scanner.html",
+  "./scanner-build/inferencejs.bundle.js",
   "./manifest.json",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
@@ -36,10 +45,11 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   const url = new URL(request.url);
+  const isPosterTargetFile = url.pathname.toLowerCase().endsWith(".mind");
   if (
     request.method !== "GET" ||
     url.origin !== self.location.origin ||
-    !CORE_PATHS.has(url.pathname)
+    (!CORE_PATHS.has(url.pathname) && !isPosterTargetFile)
   ) {
     return;
   }
