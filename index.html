@@ -2177,9 +2177,13 @@
           await startPosterScanner(requestedPoster);
           return;
         }
-        if (runnablePosters.length === 1) {
-          posterSelector.value = runnablePosters[0].id;
-          await startPosterScanner(runnablePosters[0]);
+        const defaultPoster = new URL(location.href).searchParams.has("poster")
+          ? null
+          : runnablePosters.find((poster) => poster.id === "computer-hardware-basics");
+        const posterToStart = defaultPoster || (runnablePosters.length === 1 ? runnablePosters[0] : null);
+        if (posterToStart) {
+          posterSelector.value = posterToStart.id;
+          await startPosterScanner(posterToStart);
           return;
         }
         scannerLoader.hidden = true;
