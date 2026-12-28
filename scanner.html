@@ -748,10 +748,6 @@
       statusPill.classList.remove("detected");
 
       try {
-        if (!publishableKey) {
-          statusPill.textContent = "جارٍ تحميل إعداد Roboflow من Firebase...";
-          publishableKey = await fetchRoboflowPublishableKey();
-        }
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
           throw new Error("تتطلب الكاميرا HTTPS أو localhost ومتصفحاً يدعمها.");
         }
@@ -766,6 +762,11 @@
         videoEl.setAttribute("playsinline", "true");
         videoEl.muted = true;
         await videoEl.play();
+
+        if (!publishableKey) {
+          statusPill.textContent = "جارٍ تحميل إعداد Roboflow من Firebase...";
+          publishableKey = await fetchRoboflowPublishableKey();
+        }
 
         statusPill.textContent = "جارٍ تحميل وتهيئة نموذج RF-DETR...";
         await loadModel(publishableKey);

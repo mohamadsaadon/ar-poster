@@ -2092,8 +2092,10 @@
         mainARScene.setAttribute("mindar-image", {
           imageTargetSrc: targetBundleUrl,
           maxTrack: 1,
-          uiScanning: true
+          uiScanning: true,
+          autoStart: false
         });
+        mainARScene.systems["mindar-image-system"].start();
         scanLoaderLabel.textContent = "تم تحميل الأهداف، جارٍ تهيئة الكاميرا...";
         scanProgressBar.style.width = "95%";
         scanProgressText.textContent = "95%";
