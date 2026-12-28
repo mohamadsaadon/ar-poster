@@ -250,6 +250,19 @@
       font: inherit;
     }
 
+    .camera-stop-btn {
+      padding: 8px 12px;
+      border: 1px solid #fca5a5;
+      border-radius: 9px;
+      background: #991b1b;
+      color: #fff;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .camera-stop-btn[hidden] { display: none; }
+
     .poster-catalog {
       color: #e2e8f0;
       text-align: right;
@@ -1470,6 +1483,7 @@
     <div id="scan-guide">
       <span id="scanGuideText">جارٍ تحميل قائمة البوسترات...</span>
       <select id="posterSelector" aria-label="اختر بوستراً للمسح" hidden></select>
+      <button id="stopCameraButton" class="camera-stop-btn" type="button" onclick="stopPosterCamera()" hidden>إيقاف الكاميرا</button>
       <details class="poster-catalog">
         <summary id="posterStatusSummary">قائمة البوسترات</summary>
         <ul id="posterStatusList"></ul>
@@ -1744,6 +1758,7 @@
     const scanError = document.getElementById("scanError");
     const scanRetryButton = document.getElementById("scanRetryButton");
     const posterSelector = document.getElementById("posterSelector");
+    const stopCameraButton = document.getElementById("stopCameraButton");
     const mainARScene = document.getElementById("mainARScene");
     const modalOverlay = document.getElementById("modalOverlay");
     const modalTitle = document.getElementById("modalTitle");
@@ -1841,12 +1856,14 @@
       scanLoaderLabel.textContent = message;
       scanError.hidden = true;
       scanRetryButton.hidden = true;
+      stopCameraButton.hidden = true;
       scanProgressBar.style.width = `${Math.max(0, Math.min(100, percent))}%`;
       scanProgressText.textContent = `${Math.round(percent)}%`;
     }
 
     function showScanFailure(message) {
       scannerReady = false;
+      stopCameraButton.hidden = true;
       scannerLoader.hidden = false;
       scanLoaderLabel.textContent = "تعذّر بدء المسح";
       scanProgressText.textContent = "لم يكتمل التحميل";
@@ -1876,16 +1893,14 @@
         }
         if (!poster.enabled || !poster.targetFile) return;
 
-        const targetIndexes = new Set();
-        poster.images.forEach((image) => {
+        poster.images.forEach((image, index) => {
           if (!image || !Number.isInteger(image.targetIndex) || image.targetIndex < 0 ||
-              targetIndexes.has(image.targetIndex) || typeof image.name !== "string" ||
+              image.targetIndex !== index || typeof image.name !== "string" ||
               typeof image.description !== "string" ||
               !(image.image === null || typeof image.image === "string") ||
               !(image.model === undefined || image.model === null || typeof image.model === "string")) {
-            throw new Error(`بيانات هدف غير صالحة في البوستر: ${poster.name}`);
+            throw new Error(`يجب ترتيب أهداف البوستر ${poster.name} حسب targetIndex من 0 دون فجوات.`);
           }
-          targetIndexes.add(image.targetIndex);
         });
         if (poster.images.length === 0) {
           throw new Error(`أضف أهداف البوستر النشط إلى images: ${poster.name}`);
@@ -2049,7 +2064,39 @@
       scanGuideText.textContent = "تم إغلاق العرض. حرّك الكاميرا بعيداً عن الصورة ثم أعد توجيهها لإظهارها مجدداً.";
     }
 
+    function releaseMindAR() {
+      hideDetectedTarget();
+      if (mainARScene.hasAttribute("mindar-image")) {
+        mainARScene.removeAttribute("mindar-image");
+      }
+
+      const mindarSystem = mainARScene.systems["mindar-image-system"];
+      if (mindarSystem) mindarSystem.anchorEntities.length = 0;
+      mainARScene.querySelectorAll('[data-poster-target="true"]').forEach((target) => target.remove());
+
+      if (targetBundleUrl) {
+        URL.revokeObjectURL(targetBundleUrl);
+        targetBundleUrl = null;
+      }
+      scannerReady = false;
+      stopCameraButton.hidden = true;
+    }
+
+    function stopPosterCamera() {
+      if (!scannerReady) return;
+      scannerRequestId++;
+      releaseMindAR();
+      selectedPoster = null;
+      posterSelector.value = "";
+      stopCameraButton.hidden = true;
+      scannerLoader.hidden = true;
+      scanGuide.classList.remove("detected");
+      scanGuideText.textContent = "تم إيقاف الكاميرا. اختر بوستراً لبدء المسح.";
+      refreshProfileUI();
+    }
+
     function restartScannerWithPoster(posterId) {
+      if (scannerReady) stopPosterCamera();
       const restartUrl = new URL(location.href);
       restartUrl.searchParams.set("poster", posterId);
       location.assign(restartUrl.href);
@@ -2092,8 +2139,10 @@
         mainARScene.setAttribute("mindar-image", {
           imageTargetSrc: targetBundleUrl,
           maxTrack: 1,
-          uiScanning: true,
-          autoStart: false
+          autoStart: false,
+          uiLoading: "no",
+          uiScanning: "no",
+          uiError: "no"
         });
         mainARScene.systems["mindar-image-system"].start();
         scanLoaderLabel.textContent = "تم تحميل الأهداف، جارٍ تهيئة الكاميرا...";
@@ -2178,6 +2227,7 @@
     mainARScene.addEventListener("arReady", () => {
       scannerReady = true;
       scannerLoader.hidden = true;
+      stopCameraButton.hidden = false;
       if (selectedPoster) scanGuideText.textContent = `الكاميرا جاهزة — ${selectedPoster.name}. وجّهها نحو البوستر.`;
     });
 
@@ -2188,6 +2238,10 @@
       showScanFailure(denied
         ? "إذن الكاميرا مرفوض أو غير متاح. اسمح للمتصفح باستخدام الكاميرا ثم اضغط «إعادة المحاولة»."
         : "تعذّرت تهيئة MindAR أو الكاميرا. إذا رُفض إذن الكاميرا فاسمح به من إعدادات المتصفح، وتحقق من HTTPS ثم أعد المحاولة.");
+    });
+
+    window.addEventListener("pagehide", (event) => {
+      if (event.persisted) stopPosterCamera();
     });
 
     initializePosterScanner();
